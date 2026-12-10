@@ -302,6 +302,11 @@ class RelativeLightGroup(GroupEntity, LightEntity):
         self.async_on_remove(_cancel_debounce_sync)
 
     @callback
+    def async_entity_id_changed(self, old_entity_id: str) -> None:
+        """Let Home Assistant rename the group in place: nothing here uses its own id."""
+        super().async_entity_id_changed(old_entity_id)
+
+    @callback
     def _async_cancel_debounce_sync(self) -> None:
         """Cancel a pending post-debounce member sync."""
         if self._debounce_sync_unsub is not None:

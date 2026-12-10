@@ -1,6 +1,7 @@
 {
   "domain": "relative_light_group",
   "name": "Relative Light Group",
+  "categories": ["helpers", "lighting"],
   "codeowners": ["@Cheerpipe"],
   "config_flow": true,
   "documentation": "https://github.com/Cheerpipe/ha-relative-light-group",
