@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable, Mapping
 from statistics import median
 
 from homeassistant.core import State
@@ -36,7 +37,14 @@ def representative_brightness(
     strategy: str = DEFAULT_BRIGHTNESS_STRATEGY,
 ) -> int | None:
     """Calculate the brightness value reported by the group."""
-    values = brightness_values(states, attribute)
+    return representative_value(brightness_values(states, attribute), strategy)
+
+
+def representative_value(
+    values: list[int],
+    strategy: str = DEFAULT_BRIGHTNESS_STRATEGY,
+) -> int | None:
+    """Reduce brightness values to one group value with the given strategy."""
     if not values:
         return None
 
@@ -51,12 +59,15 @@ def representative_brightness(
 
 
 def relative_brightness_map(
-    states: list[State],
+    levels: Mapping[str, int | None],
     current_group_brightness: int,
     target_group_brightness: int,
-    attribute: str,
 ) -> dict[str, int]:
-    """Calculate standard relative brightness targets for member lights."""
+    """Calculate standard relative brightness targets for member lights.
+
+    levels maps each member to the brightness it is scaled from; a member
+    without one goes straight to the target.
+    """
     if current_group_brightness <= 0:
         return {}
 
@@ -74,17 +85,16 @@ def relative_brightness_map(
     brightness_change_factor = brightness_change / denominator
     brightness_map: dict[str, int] = {}
 
-    for state in states:
-        light_brightness = state.attributes.get(attribute)
+    for entity_id, light_brightness in levels.items():
         if light_brightness is None:
-            brightness_map[state.entity_id] = target_group_brightness
+            brightness_map[entity_id] = target_group_brightness
             continue
 
         if brightness_change > 0:
             offset = brightness_change_factor * (BRIGHTNESS_MAX - light_brightness)
         else:
             offset = brightness_change_factor * light_brightness
-        brightness_map[state.entity_id] = coerce_in(
+        brightness_map[entity_id] = coerce_in(
             round(light_brightness + offset), BRIGHTNESS_MIN, BRIGHTNESS_MAX
         )
 
@@ -92,47 +102,39 @@ def relative_brightness_map(
 
 
 def base_relative_brightness_map(
-    states: list[State],
-    base_brightness: dict[str, int],
+    entity_ids: Iterable[str],
+    base_brightness: Mapping[str, int],
     target_group_brightness: int,
 ) -> dict[str, int]:
-    """Calculate base-relative brightness targets for member lights."""
-    base_values = [
-        base_brightness[state.entity_id]
-        for state in states
-        if state.entity_id in base_brightness
-    ]
-    if not base_values:
+    """Calculate base-relative brightness targets for member lights.
+
+    Members without a base brightness are left out of the result.
+    """
+    bases = {
+        entity_id: base_brightness[entity_id]
+        for entity_id in entity_ids
+        if entity_id in base_brightness
+    }
+    if not bases:
         return {}
 
-    base_group = sum(base_values) / len(base_values)
+    base_group = sum(bases.values()) / len(bases)
     if base_group <= 0:
         return {}
 
     direction = target_group_brightness - base_group
-    brightness_map: dict[str, int] = {}
-
     if direction >= 0:
         max_headroom = BRIGHTNESS_MAX - base_group
         factor = direction / max_headroom if max_headroom > 0 else 0
-        for state in states:
-            base = base_brightness.get(state.entity_id)
-            if base is None:
-                continue
-            new_value = base + factor * (BRIGHTNESS_MAX - base)
-            brightness_map[state.entity_id] = coerce_in(
-                round(new_value), BRIGHTNESS_MIN, BRIGHTNESS_MAX
-            )
-        return brightness_map
+    else:
+        factor = direction / base_group
 
-    factor = direction / base_group
-    for state in states:
-        base = base_brightness.get(state.entity_id)
-        if base is None:
-            continue
-        new_value = base + factor * base
-        brightness_map[state.entity_id] = coerce_in(
-            round(new_value), BRIGHTNESS_MIN, BRIGHTNESS_MAX
+    brightness_map: dict[str, int] = {}
+    for entity_id, base in bases.items():
+        # Up: share the headroom to the max. Down: scale the base down.
+        span = BRIGHTNESS_MAX - base if direction >= 0 else base
+        brightness_map[entity_id] = coerce_in(
+            round(base + factor * span), BRIGHTNESS_MIN, BRIGHTNESS_MAX
         )
 
     return brightness_map

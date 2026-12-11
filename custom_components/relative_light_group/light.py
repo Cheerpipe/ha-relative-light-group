@@ -68,6 +68,7 @@ from .brightness import (
     group_entity_ids_by_brightness,
     relative_brightness_map,
     representative_brightness,
+    representative_value,
 )
 from .const import (
     CONF_ALL,
@@ -134,6 +135,10 @@ VISUAL_ATTRIBUTES = frozenset(
 )
 
 VALID_MEMBER_STATES = frozenset({STATE_ON, STATE_OFF})
+
+# How far a member's reported brightness may sit from the value the group sent
+# it and still count as that command (devices round to their own steps).
+COMMANDED_BRIGHTNESS_TOLERANCE = 3
 
 
 @dataclass(slots=True)
@@ -279,6 +284,12 @@ class RelativeLightGroup(GroupEntity, LightEntity):
 
         self._remember_brightness = remember_brightness
         self._base_brightness: dict[str, int] = {}
+        # Last brightness each member reported while on, kept after it turns off
+        # so a group turn_on with a brightness can keep the members' ratios.
+        self._last_known_brightness: dict[str, int] = {}
+        # Last brightness the group sent to each member, to tell its own late
+        # member reports apart from external changes.
+        self._last_commanded_brightness: dict[str, int] = {}
         self._last_command_contexts: deque[str] = deque(maxlen=50)
 
         self._debounce_enabled = debounce_enabled
@@ -647,6 +658,17 @@ class RelativeLightGroup(GroupEntity, LightEntity):
             or context.parent_id in self._last_command_contexts
         )
 
+    def _is_late_report_of_group_command(self, entity_id: str, brightness: int) -> bool:
+        """Return True if the member shows the brightness the group last sent it.
+
+        The tolerance covers devices that round levels (Zigbee tops out at 254).
+        """
+        commanded = self._last_commanded_brightness.get(entity_id)
+        return (
+            commanded is not None
+            and abs(brightness - commanded) <= COMMANDED_BRIGHTNESS_TOLERANCE
+        )
+
     def _event_context_belongs_to_group_command(
         self, event: Event[EventStateChangedData]
     ) -> bool:
@@ -806,11 +828,14 @@ class RelativeLightGroup(GroupEntity, LightEntity):
         """
         self._ensure_base_brightness(on_lights)
         brightness_map = base_relative_brightness_map(
-            on_lights, self._base_brightness, target_brightness
+            [state.entity_id for state in on_lights],
+            self._base_brightness,
+            target_brightness,
         )
 
         if not brightness_map:
             return
+        self._last_commanded_brightness.update(brightness_map)
 
         visual_data = {
             key: value for key, value in data.items() if key in VISUAL_ATTRIBUTES
@@ -828,6 +853,56 @@ class RelativeLightGroup(GroupEntity, LightEntity):
             call_data_batches.append(call_data)
 
         await self._async_call_light_service_batches(call_data_batches)
+
+    def _turn_on_brightness_map(
+        self, target_entity_ids: list[str], target_brightness: int
+    ) -> dict[str, int]:
+        """Spread a group brightness over members that are off, keeping their ratios.
+
+        Each member is scaled from the brightness it last had while on (from its
+        base brightness when ratios are maintained), as if the group were still
+        on at those levels. A member with no known level gets the target as is.
+        """
+        levels: dict[str, int | None] = {
+            entity_id: self._last_known_brightness.get(entity_id)
+            for entity_id in target_entity_ids
+        }
+        if self._remember_brightness:
+            references = {
+                entity_id: level
+                for entity_id, level in levels.items()
+                if level is not None
+            }
+            references.update(
+                (entity_id, self._base_brightness[entity_id])
+                for entity_id in target_entity_ids
+                if entity_id in self._base_brightness
+            )
+            scaled = base_relative_brightness_map(
+                target_entity_ids, references, target_brightness
+            )
+        else:
+            current = representative_value(
+                [level for level in levels.values() if level is not None],
+                self._brightness_strategy,
+            )
+            scaled = (
+                relative_brightness_map(levels, current, target_brightness)
+                if current is not None
+                else {}
+            )
+            if current == target_brightness:
+                # Already at the target: turn the members back on as they were.
+                scaled = {
+                    entity_id: level
+                    for entity_id, level in levels.items()
+                    if level is not None
+                }
+
+        return {
+            entity_id: scaled.get(entity_id, target_brightness)
+            for entity_id in target_entity_ids
+        }
 
     async def _async_turn_on_targets_from_group_off(
         self, data: dict[str, Any], target_entity_ids: list[str]
@@ -873,6 +948,27 @@ class RelativeLightGroup(GroupEntity, LightEntity):
                 if ATTR_TRANSITION in data:
                     call_data[ATTR_TRANSITION] = data[ATTR_TRANSITION]
                 _LOGGER.debug("Turn on without stored brightness: %s", call_data)
+                call_data_batches.append(call_data)
+            await self._async_call_light_service_batches(call_data_batches)
+            return
+
+        if ATTR_BRIGHTNESS in data:
+            # Sending the same brightness to every member would flatten their
+            # ratios, e.g. when a slider brings the group back up from 0%.
+            brightness_map = self._turn_on_brightness_map(
+                target_entity_ids, data[ATTR_BRIGHTNESS]
+            )
+            self._last_commanded_brightness.update(brightness_map)
+            call_data_batches = []
+            for brightness, eids in group_entity_ids_by_brightness(
+                brightness_map
+            ).items():
+                call_data = {
+                    **visual_data,
+                    ATTR_BRIGHTNESS: brightness,
+                    ATTR_ENTITY_ID: eids,
+                }
+                _LOGGER.debug("Relative brightness turn_on: %s", call_data)
                 call_data_batches.append(call_data)
             await self._async_call_light_service_batches(call_data_batches)
             return
@@ -990,11 +1086,19 @@ class RelativeLightGroup(GroupEntity, LightEntity):
 
         group_brightness_new = data[ATTR_BRIGHTNESS]
         brightness_map = relative_brightness_map(
-            on_lights,
+            {
+                state.entity_id: (
+                    int(brightness)
+                    if (brightness := state.attributes.get(ATTR_BRIGHTNESS))
+                    is not None
+                    else None
+                )
+                for state in on_lights
+            },
             group_brightness_current,
             group_brightness_new,
-            ATTR_BRIGHTNESS,
         )
+        self._last_commanded_brightness.update(brightness_map)
 
         visual_data = {
             key: value for key, value in data.items() if key in VISUAL_ATTRIBUTES
@@ -1096,20 +1200,34 @@ class RelativeLightGroup(GroupEntity, LightEntity):
         )
         self._seed_runtime_state_from_members(snapshot)
 
+        for state in on_states:
+            if (brightness := state.attributes.get(ATTR_BRIGHTNESS)) is not None:
+                self._last_known_brightness[state.entity_id] = int(brightness)
+
         # Update base brightness from external changes only.
         # Check each light's state context to see if it was driven by a group command.
         if self._remember_brightness:
             for state in on_states:
                 # Only external changes should redefine the remembered brightness base.
-                if not self._context_belongs_to_group_command(state.context):
-                    brightness = state.attributes.get(ATTR_BRIGHTNESS)
-                    if brightness is not None:
-                        self._base_brightness[state.entity_id] = int(brightness)
-                        _LOGGER.debug(
-                            "Updated external base brightness for %s: %s",
-                            state.entity_id,
-                            brightness,
-                        )
+                if self._context_belongs_to_group_command(state.context):
+                    continue
+                brightness = state.attributes.get(ATTR_BRIGHTNESS)
+                if brightness is None:
+                    continue
+                if self._is_late_report_of_group_command(
+                    state.entity_id, int(brightness)
+                ):
+                    # A device that reports after Home Assistant stopped tagging
+                    # its state with the group's context (5 s) is still showing
+                    # the group's own command, so the base must stay.
+                    continue
+                self._last_commanded_brightness.pop(state.entity_id, None)
+                self._base_brightness[state.entity_id] = int(brightness)
+                _LOGGER.debug(
+                    "Updated external base brightness for %s: %s",
+                    state.entity_id,
+                    brightness,
+                )
 
         self._attr_hs_color = reduce_attribute(
             on_states, ATTR_HS_COLOR, reduce=mean_circle
