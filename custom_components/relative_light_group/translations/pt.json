@@ -11,7 +11,8 @@
           "hide_members": "Ocultar membros",
           "remember_on_state": "Lembrar estado ligado/desligado",
           "restore_individual_brightness": "Restaurar brilho individual",
-          "remember_brightness": "Manter brilho relativo",
+          "brightness_mode": "Modo de brilho",
+          "remember_brightness": "Preservar proporções nos limites",
           "brightness_strategy": "Brilho representativo",
           "member_diagnostics": "Expor diagnóstico dos membros",
           "debounce_enabled": "Ativar debounce do estado otimista",
@@ -20,8 +21,9 @@
         "data_description": {
           "all": "Se ativado, o grupo é considerado ligado apenas quando todos os membros estão ligados. Se desativado, o grupo está ligado quando qualquer membro está ligado.",
           "remember_on_state": "Se ativado, quando o grupo é desligado e ligado novamente, apenas as luzes que estavam previamente ligadas serão ligadas.",
-          "restore_individual_brightness": "Se ativado, ao desligar e ligar novamente o grupo pela entidade do grupo, cada luz que acende recupera o brilho que tinha antes do grupo ser desligado. Luzes sem brilho guardado (por exemplo apenas ligado/desligado) acendem como de costume. Se ligar o grupo com um brilho explícito, esse valor é aplicado a todas as luzes alvo.",
-          "remember_brightness": "Se ativado, o grupo mantém as proporções de brilho entre as luzes. Elas são preservadas mesmo quando o grupo atinge o brilho mínimo ou máximo. O brilho individual só pode ser alterado diretamente em cada luz, não a partir do grupo.",
+          "restore_individual_brightness": "Se ativado, ao desligar e ligar novamente o grupo pela entidade do grupo, cada luz que acende recupera o brilho que tinha antes do grupo ser desligado. Luzes sem brilho guardado (por exemplo apenas ligado/desligado) acendem como de costume. Se ligar o grupo com um brilho explícito, esse brilho é aplicado de acordo com o modo de brilho.",
+          "brightness_mode": "Relativo ajusta proporcionalmente cada luz ligada. Absoluto define todas as luzes ligadas com o mesmo brilho. Em ambos os modos, as luzes desligadas continuam desligadas enquanto o grupo está ligado. Relativo é o valor predefinido.",
+          "remember_brightness": "Se ativado, as proporções de brilho entre as luzes são preservadas mesmo quando o grupo atinge o brilho mínimo ou máximo. O brilho individual só pode ser alterado diretamente em cada luz, não a partir do grupo. Aplica-se apenas ao modo de brilho relativo.",
           "brightness_strategy": "Define como o brilho do grupo é calculado a partir das luzes ligadas. Média é o valor predefinido.",
           "member_diagnostics": "Se ativado, o grupo expõe atributos compactos com o estado dos membros e brilhos memorizados para diagnóstico.",
           "debounce_enabled": "Se ativado, o grupo ignora atualizações de estado dos membros por um curto período após enviar um comando, evitando que o slider da UI salte.",
@@ -49,7 +51,8 @@
           "hide_members": "Ocultar membros",
           "remember_on_state": "Lembrar estado ligado/desligado",
           "restore_individual_brightness": "Restaurar brilho individual",
-          "remember_brightness": "Manter brilho relativo",
+          "brightness_mode": "Modo de brilho",
+          "remember_brightness": "Preservar proporções nos limites",
           "brightness_strategy": "Brilho representativo",
           "member_diagnostics": "Expor diagnóstico dos membros",
           "debounce_enabled": "Ativar debounce do estado otimista",
@@ -58,8 +61,9 @@
         "data_description": {
           "all": "Se ativado, o grupo é considerado ligado apenas quando todos os membros estão ligados. Se desativado, o grupo está ligado quando qualquer membro está ligado.",
           "remember_on_state": "Se ativado, quando o grupo é desligado e ligado novamente, apenas as luzes que estavam previamente ligadas serão ligadas.",
-          "restore_individual_brightness": "Se ativado, ao desligar e ligar novamente o grupo pela entidade do grupo, cada luz que acende recupera o brilho que tinha antes do grupo ser desligado. Luzes sem brilho guardado (por exemplo apenas ligado/desligado) acendem como de costume. Se ligar o grupo com um brilho explícito, esse valor é aplicado a todas as luzes alvo.",
-          "remember_brightness": "Se ativado, o grupo mantém as proporções de brilho entre as luzes. Elas são preservadas mesmo quando o grupo atinge o brilho mínimo ou máximo. O brilho individual só pode ser alterado diretamente em cada luz, não a partir do grupo.",
+          "restore_individual_brightness": "Se ativado, ao desligar e ligar novamente o grupo pela entidade do grupo, cada luz que acende recupera o brilho que tinha antes do grupo ser desligado. Luzes sem brilho guardado (por exemplo apenas ligado/desligado) acendem como de costume. Se ligar o grupo com um brilho explícito, esse brilho é aplicado de acordo com o modo de brilho.",
+          "brightness_mode": "Relativo ajusta proporcionalmente cada luz ligada. Absoluto define todas as luzes ligadas com o mesmo brilho. Em ambos os modos, as luzes desligadas continuam desligadas enquanto o grupo está ligado. Relativo é o valor predefinido.",
+          "remember_brightness": "Se ativado, as proporções de brilho entre as luzes são preservadas mesmo quando o grupo atinge o brilho mínimo ou máximo. O brilho individual só pode ser alterado diretamente em cada luz, não a partir do grupo. Aplica-se apenas ao modo de brilho relativo.",
           "brightness_strategy": "Define como o brilho do grupo é calculado a partir das luzes ligadas. Média é o valor predefinido.",
           "member_diagnostics": "Se ativado, o grupo expõe atributos compactos com o estado dos membros e brilhos memorizados para diagnóstico.",
           "debounce_enabled": "Se ativado, o grupo ignora atualizações de estado dos membros por um curto período após enviar um comando, evitando que o slider da UI salte.",
@@ -99,9 +103,13 @@
           "name": "Restaurar brilho individual",
           "description": "Se ativado, ao desligar e ligar novamente o grupo pela entidade do grupo, cada luz recupera o brilho que tinha antes do grupo ser desligado."
         },
+        "brightness_mode": {
+          "name": "Modo de brilho",
+          "description": "Relativo ajusta proporcionalmente cada luz ligada. Absoluto define todas as luzes ligadas com o mesmo brilho. Em ambos os modos, as luzes desligadas continuam desligadas enquanto o grupo está ligado. Relativo é o valor predefinido."
+        },
         "remember_brightness": {
-          "name": "Manter brilho relativo",
-          "description": "Se ativado, o grupo mantém as proporções de brilho entre as luzes. São preservadas mesmo quando o grupo atinge o brilho mínimo ou máximo."
+          "name": "Preservar proporções nos limites",
+          "description": "Se ativado, as proporções de brilho entre as luzes são preservadas mesmo quando o grupo atinge o brilho mínimo ou máximo. Aplica-se apenas ao modo de brilho relativo."
         },
         "brightness_strategy": {
           "name": "Brilho representativo",
@@ -153,6 +161,12 @@
     }
   },
   "selector": {
+    "brightness_mode": {
+      "options": {
+        "relative": "Relativo",
+        "absolute": "Absoluto"
+      }
+    },
     "brightness_strategy": {
       "options": {
         "average": "Média",

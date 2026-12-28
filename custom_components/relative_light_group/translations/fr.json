@@ -11,7 +11,8 @@
           "hide_members": "Masquer les membres",
           "remember_on_state": "Mémoriser l'état allumé/éteint",
           "restore_individual_brightness": "Restaurer la luminosité individuelle",
-          "remember_brightness": "Maintenir la luminosité relative",
+          "brightness_mode": "Mode de luminosité",
+          "remember_brightness": "Préserver les proportions aux limites",
           "brightness_strategy": "Luminosité représentative",
           "member_diagnostics": "Exposer le diagnostic des membres",
           "debounce_enabled": "Activer l'anti-rebond d'état optimiste",
@@ -20,8 +21,9 @@
         "data_description": {
           "all": "Si activé, le groupe est considéré comme allumé uniquement lorsque tous les membres sont allumés. Si désactivé, le groupe est allumé lorsqu'un membre quelconque est allumé.",
           "remember_on_state": "Si activé, lorsque le groupe est éteint puis rallumé, seules les lumières précédemment allumées seront rallumées.",
-          "restore_individual_brightness": "Si activé, lorsque vous éteignez puis rallumez le groupe depuis l'entité du groupe, chaque lumière qui s'allume retrouve la luminosité qu'elle avait avant l'extinction du groupe. Les lumières sans luminosité enregistrée (par exemple marche/arrêt uniquement) s'allument comme d'habitude. Si vous rallumez le groupe avec une luminosité explicite, cette valeur est appliquée à toutes les cibles.",
-          "remember_brightness": "Si activé, le groupe conserve les proportions de luminosité entre les lumières. Elles sont préservées même lorsque le groupe atteint la luminosité minimale ou maximale. La luminosité individuelle ne peut être modifiée que directement sur chaque lumière, pas depuis le groupe.",
+          "restore_individual_brightness": "Si activé, lorsque vous éteignez puis rallumez le groupe depuis l'entité du groupe, chaque lumière qui s'allume retrouve la luminosité qu'elle avait avant l'extinction du groupe. Les lumières sans luminosité enregistrée (par exemple marche/arrêt uniquement) s'allument comme d'habitude. Si vous rallumez le groupe avec une luminosité explicite, celle-ci est appliquée selon le mode de luminosité.",
+          "brightness_mode": "Relatif ajuste proportionnellement chaque lumière allumée. Absolu règle toutes les lumières allumées à la même luminosité. Dans les deux modes, les lumières éteintes restent éteintes tant que le groupe est allumé. Relatif est la valeur par défaut.",
+          "remember_brightness": "Si activé, les proportions de luminosité entre les lumières sont préservées même lorsque le groupe atteint la luminosité minimale ou maximale. La luminosité individuelle ne peut être modifiée que directement sur chaque lumière, pas depuis le groupe. S'applique uniquement au mode de luminosité relatif.",
           "brightness_strategy": "Définit comment la luminosité du groupe est calculée à partir des lumières allumées. La moyenne est la valeur par défaut.",
           "member_diagnostics": "Si activé, le groupe expose des attributs compacts avec l'état des membres et les luminosités mémorisées pour le diagnostic.",
           "debounce_enabled": "Si activé, le groupe ignore les mises à jour d'état des membres pendant un court délai après l'envoi d'une commande, ce qui empêche le curseur de l'interface de sauter.",
@@ -49,7 +51,8 @@
           "hide_members": "Masquer les membres",
           "remember_on_state": "Mémoriser l'état allumé/éteint",
           "restore_individual_brightness": "Restaurer la luminosité individuelle",
-          "remember_brightness": "Maintenir la luminosité relative",
+          "brightness_mode": "Mode de luminosité",
+          "remember_brightness": "Préserver les proportions aux limites",
           "brightness_strategy": "Luminosité représentative",
           "member_diagnostics": "Exposer le diagnostic des membres",
           "debounce_enabled": "Activer l'anti-rebond d'état optimiste",
@@ -58,8 +61,9 @@
         "data_description": {
           "all": "Si activé, le groupe est considéré comme allumé uniquement lorsque tous les membres sont allumés. Si désactivé, le groupe est allumé lorsqu'un membre quelconque est allumé.",
           "remember_on_state": "Si activé, lorsque le groupe est éteint puis rallumé, seules les lumières précédemment allumées seront rallumées.",
-          "restore_individual_brightness": "Si activé, lorsque vous éteignez puis rallumez le groupe depuis l'entité du groupe, chaque lumière qui s'allume retrouve la luminosité qu'elle avait avant l'extinction du groupe. Les lumières sans luminosité enregistrée (par exemple marche/arrêt uniquement) s'allument comme d'habitude. Si vous rallumez le groupe avec une luminosité explicite, cette valeur est appliquée à toutes les cibles.",
-          "remember_brightness": "Si activé, le groupe conserve les proportions de luminosité entre les lumières. Elles sont préservées même lorsque le groupe atteint la luminosité minimale ou maximale. La luminosité individuelle ne peut être modifiée que directement sur chaque lumière, pas depuis le groupe.",
+          "restore_individual_brightness": "Si activé, lorsque vous éteignez puis rallumez le groupe depuis l'entité du groupe, chaque lumière qui s'allume retrouve la luminosité qu'elle avait avant l'extinction du groupe. Les lumières sans luminosité enregistrée (par exemple marche/arrêt uniquement) s'allument comme d'habitude. Si vous rallumez le groupe avec une luminosité explicite, celle-ci est appliquée selon le mode de luminosité.",
+          "brightness_mode": "Relatif ajuste proportionnellement chaque lumière allumée. Absolu règle toutes les lumières allumées à la même luminosité. Dans les deux modes, les lumières éteintes restent éteintes tant que le groupe est allumé. Relatif est la valeur par défaut.",
+          "remember_brightness": "Si activé, les proportions de luminosité entre les lumières sont préservées même lorsque le groupe atteint la luminosité minimale ou maximale. La luminosité individuelle ne peut être modifiée que directement sur chaque lumière, pas depuis le groupe. S'applique uniquement au mode de luminosité relatif.",
           "brightness_strategy": "Définit comment la luminosité du groupe est calculée à partir des lumières allumées. La moyenne est la valeur par défaut.",
           "member_diagnostics": "Si activé, le groupe expose des attributs compacts avec l'état des membres et les luminosités mémorisées pour le diagnostic.",
           "debounce_enabled": "Si activé, le groupe ignore les mises à jour d'état des membres pendant un court délai après l'envoi d'une commande, ce qui empêche le curseur de l'interface de sauter.",
@@ -99,9 +103,13 @@
           "name": "Restaurer la luminosité individuelle",
           "description": "Si activé, lorsque vous éteignez puis rallumez le groupe depuis l'entité du groupe, chaque lumière retrouve la luminosité qu'elle avait avant l'extinction du groupe."
         },
+        "brightness_mode": {
+          "name": "Mode de luminosité",
+          "description": "Relatif ajuste proportionnellement chaque lumière allumée. Absolu règle toutes les lumières allumées à la même luminosité. Dans les deux modes, les lumières éteintes restent éteintes tant que le groupe est allumé. Relatif est la valeur par défaut."
+        },
         "remember_brightness": {
-          "name": "Maintenir la luminosité relative",
-          "description": "Si activé, le groupe conserve les proportions de luminosité entre les lumières. Elles sont préservées même lorsque le groupe atteint la luminosité minimale ou maximale."
+          "name": "Préserver les proportions aux limites",
+          "description": "Si activé, les proportions de luminosité entre les lumières sont préservées même lorsque le groupe atteint la luminosité minimale ou maximale. S'applique uniquement au mode de luminosité relatif."
         },
         "brightness_strategy": {
           "name": "Luminosité représentative",
@@ -153,6 +161,12 @@
     }
   },
   "selector": {
+    "brightness_mode": {
+      "options": {
+        "relative": "Relatif",
+        "absolute": "Absolu"
+      }
+    },
     "brightness_strategy": {
       "options": {
         "average": "Moyenne",

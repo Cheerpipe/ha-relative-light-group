@@ -71,7 +71,9 @@ from .brightness import (
     representative_value,
 )
 from .const import (
+    BRIGHTNESS_MODE_ABSOLUTE,
     CONF_ALL,
+    CONF_BRIGHTNESS_MODE,
     CONF_BRIGHTNESS_STRATEGY,
     CONF_DEBOUNCE_ENABLED,
     CONF_DEBOUNCE_TIME,
@@ -79,6 +81,7 @@ from .const import (
     CONF_REMEMBER_BRIGHTNESS,
     CONF_REMEMBER_ON_STATE,
     CONF_RESTORE_INDIVIDUAL_BRIGHTNESS,
+    DEFAULT_BRIGHTNESS_MODE,
     DEFAULT_BRIGHTNESS_STRATEGY,
     DEFAULT_DEBOUNCE_ENABLED,
     DEFAULT_DEBOUNCE_TIME,
@@ -187,6 +190,9 @@ async def async_setup_entry(
         CONF_DEBOUNCE_ENABLED, DEFAULT_DEBOUNCE_ENABLED
     )
     debounce_time = config_entry.options.get(CONF_DEBOUNCE_TIME, DEFAULT_DEBOUNCE_TIME)
+    brightness_mode = config_entry.options.get(
+        CONF_BRIGHTNESS_MODE, DEFAULT_BRIGHTNESS_MODE
+    )
     brightness_strategy = config_entry.options.get(
         CONF_BRIGHTNESS_STRATEGY, DEFAULT_BRIGHTNESS_STRATEGY
     )
@@ -206,6 +212,7 @@ async def async_setup_entry(
                 remember_brightness,
                 debounce_enabled,
                 debounce_time,
+                brightness_mode,
                 brightness_strategy,
                 member_diagnostics,
             )
@@ -228,6 +235,7 @@ def async_create_preview_light(
         validated_config.get(CONF_REMEMBER_BRIGHTNESS, False),
         validated_config.get(CONF_DEBOUNCE_ENABLED, DEFAULT_DEBOUNCE_ENABLED),
         validated_config.get(CONF_DEBOUNCE_TIME, DEFAULT_DEBOUNCE_TIME),
+        validated_config.get(CONF_BRIGHTNESS_MODE, DEFAULT_BRIGHTNESS_MODE),
         validated_config.get(CONF_BRIGHTNESS_STRATEGY, DEFAULT_BRIGHTNESS_STRATEGY),
         validated_config.get(CONF_MEMBER_DIAGNOSTICS, DEFAULT_MEMBER_DIAGNOSTICS),
     )
@@ -236,11 +244,12 @@ def async_create_preview_light(
 class RelativeLightGroup(GroupEntity, LightEntity):
     """Representation of a relative light group.
 
-    Brightness changes are distributed proportionally among on lights.
+    Brightness changes are distributed proportionally among on lights, or sent
+    as they are to every on light when brightness_mode is absolute.
     Color/effect changes are forwarded only to on lights.
     Turn on/off affects all lights (with optional remember behavior).
     When remember_brightness is enabled, base brightness ratios are preserved
-    even after hitting brightness limits (0% or 100%).
+    even after hitting brightness limits (0% or 100%). Relative mode only.
     When restore_individual_brightness is enabled, turning the group off stores
     each on member's brightness; turning the group back on reapplies it.
     """
@@ -262,6 +271,7 @@ class RelativeLightGroup(GroupEntity, LightEntity):
         remember_brightness: bool,
         debounce_enabled: bool,
         debounce_time: int,
+        brightness_mode: str,
         brightness_strategy: str,
         member_diagnostics: bool,
     ) -> None:
@@ -282,7 +292,10 @@ class RelativeLightGroup(GroupEntity, LightEntity):
         self._remembered_brightness: dict[str, int] = {}
         self._remembered_brightness_consistent = False
 
-        self._remember_brightness = remember_brightness
+        self._brightness_mode = brightness_mode
+        self._absolute_brightness = brightness_mode == BRIGHTNESS_MODE_ABSOLUTE
+        # Absolute mode has no ratios to keep.
+        self._remember_brightness = remember_brightness and not self._absolute_brightness
         self._base_brightness: dict[str, int] = {}
         # Last brightness each member reported while on, kept after it turns off
         # so a group turn_on with a brightness can keep the members' ratios.
@@ -746,6 +759,7 @@ class RelativeLightGroup(GroupEntity, LightEntity):
                 "remembered_brightness_consistent": (
                     self._remembered_brightness_consistent
                 ),
+                CONF_BRIGHTNESS_MODE: self._brightness_mode,
                 CONF_BRIGHTNESS_STRATEGY: self._brightness_strategy,
                 "debounce_active": self._is_debounce_active(),
             }
@@ -952,7 +966,7 @@ class RelativeLightGroup(GroupEntity, LightEntity):
             await self._async_call_light_service_batches(call_data_batches)
             return
 
-        if ATTR_BRIGHTNESS in data:
+        if ATTR_BRIGHTNESS in data and not self._absolute_brightness:
             # Sending the same brightness to every member would flatten their
             # ratios, e.g. when a slider brings the group back up from 0%.
             brightness_map = self._turn_on_brightness_map(
@@ -989,6 +1003,7 @@ class RelativeLightGroup(GroupEntity, LightEntity):
           - With restore_individual_brightness (and no explicit group brightness):
             reapply each target's saved brightness from before the last group off
         - If brightness is changing:
+          - In absolute mode: send the same brightness to every on light
           - With remember_brightness: use base-relative algorithm
           - Without remember_brightness: use standard relative algorithm
         - If color/effect is changing: only apply to on lights
@@ -1029,7 +1044,15 @@ class RelativeLightGroup(GroupEntity, LightEntity):
 
             # Case 2: Group is ON and brightness is being changed
             if has_brightness and on_lights:
-                if self._remember_brightness:
+                if self._absolute_brightness:
+                    data[ATTR_ENTITY_ID] = [state.entity_id for state in on_lights]
+                    _LOGGER.debug("Absolute brightness call: %s", data)
+                    if err := await self._async_call_light_service(
+                        SERVICE_TURN_ON, data
+                    ):
+                        raise err
+
+                elif self._remember_brightness:
                     # Use base-relative algorithm (preserves ratios)
                     await self._apply_brightness_with_base(
                         data, on_lights, data[ATTR_BRIGHTNESS]

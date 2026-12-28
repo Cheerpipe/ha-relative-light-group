@@ -22,8 +22,10 @@ from homeassistant.helpers.schema_config_entry_flow import (
 )
 
 from .const import (
+    BRIGHTNESS_MODES,
     BRIGHTNESS_STRATEGIES,
     CONF_ALL,
+    CONF_BRIGHTNESS_MODE,
     CONF_BRIGHTNESS_STRATEGY,
     CONF_HIDE_MEMBERS,
     CONF_MEMBER_DIAGNOSTICS,
@@ -32,6 +34,7 @@ from .const import (
     CONF_RESTORE_INDIVIDUAL_BRIGHTNESS,
     CONF_DEBOUNCE_ENABLED,
     CONF_DEBOUNCE_TIME,
+    DEFAULT_BRIGHTNESS_MODE,
     DEFAULT_BRIGHTNESS_STRATEGY,
     DEFAULT_DEBOUNCE_ENABLED,
     DEFAULT_DEBOUNCE_TIME,
@@ -65,6 +68,14 @@ def light_config_schema() -> vol.Schema:
             vol.Required(
                 CONF_RESTORE_INDIVIDUAL_BRIGHTNESS, default=False
             ): selector.BooleanSelector(),
+            vol.Required(
+                CONF_BRIGHTNESS_MODE, default=DEFAULT_BRIGHTNESS_MODE
+            ): selector.SelectSelector(
+                selector.SelectSelectorConfig(
+                    options=list(BRIGHTNESS_MODES),
+                    translation_key=CONF_BRIGHTNESS_MODE,
+                )
+            ),
             vol.Required(
                 CONF_REMEMBER_BRIGHTNESS, default=False
             ): selector.BooleanSelector(),
@@ -125,6 +136,14 @@ async def light_options_schema(
             vol.Required(
                 CONF_RESTORE_INDIVIDUAL_BRIGHTNESS, default=False
             ): selector.BooleanSelector(),
+            vol.Required(
+                CONF_BRIGHTNESS_MODE, default=DEFAULT_BRIGHTNESS_MODE
+            ): selector.SelectSelector(
+                selector.SelectSelectorConfig(
+                    options=list(BRIGHTNESS_MODES),
+                    translation_key=CONF_BRIGHTNESS_MODE,
+                )
+            ),
             vol.Required(
                 CONF_REMEMBER_BRIGHTNESS, default=False
             ): selector.BooleanSelector(),

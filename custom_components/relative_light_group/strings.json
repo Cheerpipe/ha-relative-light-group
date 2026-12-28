@@ -11,7 +11,8 @@
           "hide_members": "Hide members",
           "remember_on_state": "Remember on/off state",
           "restore_individual_brightness": "Restore individual brightness",
-          "remember_brightness": "Maintain relative brightness",
+          "brightness_mode": "Brightness mode",
+          "remember_brightness": "Preserve ratios at limits",
           "brightness_strategy": "Representative brightness",
           "member_diagnostics": "Expose member diagnostics",
           "debounce_enabled": "Enable optimistic state debounce",
@@ -20,8 +21,9 @@
         "data_description": {
           "all": "If enabled, the group is considered on only when all members are on. If disabled, the group is on when any member is on.",
           "remember_on_state": "If enabled, when the group is turned off and on again, only the lights that were previously on will turn on.",
-          "restore_individual_brightness": "If enabled, when you turn the group off and on again from the group entity, each light that turns on is set to the brightness it had before the group was turned off. Lights without a stored brightness (for example on/off-only) turn on as usual. If you turn the group on with an explicit brightness, that value is used for all targets instead.",
-          "remember_brightness": "If enabled, the group keeps brightness ratios between lights. Proportions are preserved even when the group reaches minimum or maximum brightness. Individual brightness can only be changed directly on each light, not from the group.",
+          "restore_individual_brightness": "If enabled, when you turn the group off and on again from the group entity, each light that turns on is set to the brightness it had before the group was turned off. Lights without a stored brightness (for example on/off-only) turn on as usual. If you turn the group on with an explicit brightness, that brightness is applied according to the brightness mode instead.",
+          "brightness_mode": "Relative adjusts each light that is on in proportion. Absolute sets every light that is on to the same brightness. In both modes, lights that are off stay off while the group is on. Relative is the default.",
+          "remember_brightness": "If enabled, the brightness ratios between lights are preserved even when the group reaches minimum or maximum brightness. Individual brightness can only be changed directly on each light, not from the group. Only applies to the relative brightness mode.",
           "brightness_strategy": "How the group brightness is calculated from the lights that are on. Average is the default.",
           "member_diagnostics": "If enabled, the group exposes compact per-member state and remembered brightness attributes for troubleshooting.",
           "debounce_enabled": "If enabled, the group ignores state updates from members for a short period after a command is sent, preventing the UI slider from jumping.",
@@ -49,7 +51,8 @@
           "hide_members": "Hide members",
           "remember_on_state": "Remember on/off state",
           "restore_individual_brightness": "Restore individual brightness",
-          "remember_brightness": "Maintain relative brightness",
+          "brightness_mode": "Brightness mode",
+          "remember_brightness": "Preserve ratios at limits",
           "brightness_strategy": "Representative brightness",
           "member_diagnostics": "Expose member diagnostics",
           "debounce_enabled": "Enable optimistic state debounce",
@@ -58,8 +61,9 @@
         "data_description": {
           "all": "If enabled, the group is considered on only when all members are on. If disabled, the group is on when any member is on.",
           "remember_on_state": "If enabled, when the group is turned off and on again, only the lights that were previously on will turn on.",
-          "restore_individual_brightness": "If enabled, when you turn the group off and on again from the group entity, each light that turns on is set to the brightness it had before the group was turned off. Lights without a stored brightness (for example on/off-only) turn on as usual. If you turn the group on with an explicit brightness, that value is used for all targets instead.",
-          "remember_brightness": "If enabled, the group keeps brightness ratios between lights. Proportions are preserved even when the group reaches minimum or maximum brightness. Individual brightness can only be changed directly on each light, not from the group.",
+          "restore_individual_brightness": "If enabled, when you turn the group off and on again from the group entity, each light that turns on is set to the brightness it had before the group was turned off. Lights without a stored brightness (for example on/off-only) turn on as usual. If you turn the group on with an explicit brightness, that brightness is applied according to the brightness mode instead.",
+          "brightness_mode": "Relative adjusts each light that is on in proportion. Absolute sets every light that is on to the same brightness. In both modes, lights that are off stay off while the group is on. Relative is the default.",
+          "remember_brightness": "If enabled, the brightness ratios between lights are preserved even when the group reaches minimum or maximum brightness. Individual brightness can only be changed directly on each light, not from the group. Only applies to the relative brightness mode.",
           "brightness_strategy": "How the group brightness is calculated from the lights that are on. Average is the default.",
           "member_diagnostics": "If enabled, the group exposes compact per-member state and remembered brightness attributes for troubleshooting.",
           "debounce_enabled": "If enabled, the group ignores state updates from members for a short period after a command is sent, preventing the UI slider from jumping.",
@@ -99,9 +103,13 @@
           "name": "Restore individual brightness",
           "description": "If enabled, when you turn the group off and on again from the group entity, each light that turns on is set to the brightness it had before the group was turned off."
         },
+        "brightness_mode": {
+          "name": "Brightness mode",
+          "description": "Relative adjusts each light that is on in proportion. Absolute sets every light that is on to the same brightness. In both modes, lights that are off stay off while the group is on. Relative is the default."
+        },
         "remember_brightness": {
-          "name": "Maintain relative brightness",
-          "description": "If enabled, the group keeps brightness ratios between lights. Proportions are preserved even when the group reaches minimum or maximum brightness."
+          "name": "Preserve ratios at limits",
+          "description": "If enabled, the brightness ratios between lights are preserved even when the group reaches minimum or maximum brightness. Only applies to the relative brightness mode."
         },
         "brightness_strategy": {
           "name": "Representative brightness",
@@ -153,6 +161,12 @@
     }
   },
   "selector": {
+    "brightness_mode": {
+      "options": {
+        "relative": "Relative",
+        "absolute": "Absolute"
+      }
+    },
     "brightness_strategy": {
       "options": {
         "average": "Average",

@@ -11,7 +11,8 @@
           "hide_members": "Nascondi membri",
           "remember_on_state": "Ricorda stato acceso/spento",
           "restore_individual_brightness": "Ripristina luminosità individuale",
-          "remember_brightness": "Mantieni luminosità relativa",
+          "brightness_mode": "Modalità luminosità",
+          "remember_brightness": "Conserva le proporzioni ai limiti",
           "brightness_strategy": "Luminosità rappresentativa",
           "member_diagnostics": "Esponi diagnostica membri",
           "debounce_enabled": "Abilita debounce stato ottimistico",
@@ -20,8 +21,9 @@
         "data_description": {
           "all": "Se abilitato, il gruppo è considerato acceso solo quando tutti i membri sono accesi. Se disabilitato, il gruppo è acceso quando un qualsiasi membro è acceso.",
           "remember_on_state": "Se abilitato, quando il gruppo viene spento e riacceso, si accenderanno solo le luci che erano precedentemente accese.",
-          "restore_individual_brightness": "Se abilitato, spegnendo e riaccendendo il gruppo dall'entità del gruppo, ogni luce che si accende torna alla luminosità che aveva prima che il gruppo venisse spento. Le luci senza luminosità memorizzata (ad esempio solo on/off) si accendono come al solito. Se riaccendi il gruppo con una luminosità esplicita, quel valore viene applicato a tutte le destinazioni.",
-          "remember_brightness": "Se abilitato, il gruppo mantiene le proporzioni di luminosità tra le luci. Restano tali anche quando il gruppo raggiunge la luminosità minima o massima. La luminosità individuale può essere modificata solo direttamente su ogni luce, non dal gruppo.",
+          "restore_individual_brightness": "Se abilitato, spegnendo e riaccendendo il gruppo dall'entità del gruppo, ogni luce che si accende torna alla luminosità che aveva prima che il gruppo venisse spento. Le luci senza luminosità memorizzata (ad esempio solo on/off) si accendono come al solito. Se riaccendi il gruppo con una luminosità esplicita, questa viene applicata secondo la modalità luminosità.",
+          "brightness_mode": "Relativa regola in proporzione ogni luce accesa. Assoluta imposta tutte le luci accese alla stessa luminosità. In entrambe le modalità, le luci spente restano spente mentre il gruppo è acceso. Relativa è il valore predefinito.",
+          "remember_brightness": "Se abilitato, le proporzioni di luminosità tra le luci vengono conservate anche quando il gruppo raggiunge la luminosità minima o massima. La luminosità individuale può essere modificata solo direttamente su ogni luce, non dal gruppo. Si applica solo alla modalità luminosità relativa.",
           "brightness_strategy": "Definisce come viene calcolata la luminosità del gruppo dalle luci accese. La media è il valore predefinito.",
           "member_diagnostics": "Se abilitato, il gruppo espone attributi compatti con lo stato dei membri e le luminosità memorizzate per la diagnostica.",
           "debounce_enabled": "Se abilitato, il gruppo ignora gli aggiornamenti di stato dei membri per un breve periodo dopo aver inviato un comando, evitando che lo slider della UI salti.",
@@ -49,7 +51,8 @@
           "hide_members": "Nascondi membri",
           "remember_on_state": "Ricorda stato acceso/spento",
           "restore_individual_brightness": "Ripristina luminosità individuale",
-          "remember_brightness": "Mantieni luminosità relativa",
+          "brightness_mode": "Modalità luminosità",
+          "remember_brightness": "Conserva le proporzioni ai limiti",
           "brightness_strategy": "Luminosità rappresentativa",
           "member_diagnostics": "Esponi diagnostica membri",
           "debounce_enabled": "Abilita debounce stato ottimistico",
@@ -58,8 +61,9 @@
         "data_description": {
           "all": "Se abilitato, il gruppo è considerato acceso solo quando tutti i membri sono accesi. Se disabilitato, il gruppo è acceso quando un qualsiasi membro è acceso.",
           "remember_on_state": "Se abilitato, quando il gruppo viene spento e riacceso, si accenderanno solo le luci che erano precedentemente accese.",
-          "restore_individual_brightness": "Se abilitato, spegnendo e riaccendendo il gruppo dall'entità del gruppo, ogni luce che si accende torna alla luminosità che aveva prima che il gruppo venisse spento. Le luci senza luminosità memorizzata (ad esempio solo on/off) si accendono come al solito. Se riaccendi il gruppo con una luminosità esplicita, quel valore viene applicato a tutte le destinazioni.",
-          "remember_brightness": "Se abilitato, il gruppo mantiene le proporzioni di luminosità tra le luci. Restano tali anche quando il gruppo raggiunge la luminosità minima o massima. La luminosità individuale può essere modificata solo direttamente su ogni luce, non dal gruppo.",
+          "restore_individual_brightness": "Se abilitato, spegnendo e riaccendendo il gruppo dall'entità del gruppo, ogni luce che si accende torna alla luminosità che aveva prima che il gruppo venisse spento. Le luci senza luminosità memorizzata (ad esempio solo on/off) si accendono come al solito. Se riaccendi il gruppo con una luminosità esplicita, questa viene applicata secondo la modalità luminosità.",
+          "brightness_mode": "Relativa regola in proporzione ogni luce accesa. Assoluta imposta tutte le luci accese alla stessa luminosità. In entrambe le modalità, le luci spente restano spente mentre il gruppo è acceso. Relativa è il valore predefinito.",
+          "remember_brightness": "Se abilitato, le proporzioni di luminosità tra le luci vengono conservate anche quando il gruppo raggiunge la luminosità minima o massima. La luminosità individuale può essere modificata solo direttamente su ogni luce, non dal gruppo. Si applica solo alla modalità luminosità relativa.",
           "brightness_strategy": "Definisce come viene calcolata la luminosità del gruppo dalle luci accese. La media è il valore predefinito.",
           "member_diagnostics": "Se abilitato, il gruppo espone attributi compatti con lo stato dei membri e le luminosità memorizzate per la diagnostica.",
           "debounce_enabled": "Se abilitato, il gruppo ignora gli aggiornamenti di stato dei membri per un breve periodo dopo aver inviato un comando, evitando che lo slider della UI salti.",
@@ -99,9 +103,13 @@
           "name": "Ripristina luminosità individuale",
           "description": "Se abilitato, spegnendo e riaccendendo il gruppo dall'entità del gruppo, ogni luce torna alla luminosità che aveva prima che il gruppo venisse spento."
         },
+        "brightness_mode": {
+          "name": "Modalità luminosità",
+          "description": "Relativa regola in proporzione ogni luce accesa. Assoluta imposta tutte le luci accese alla stessa luminosità. In entrambe le modalità, le luci spente restano spente mentre il gruppo è acceso. Relativa è il valore predefinito."
+        },
         "remember_brightness": {
-          "name": "Mantieni luminosità relativa",
-          "description": "Se abilitato, il gruppo mantiene le proporzioni di luminosità tra le luci. Vengono mantenute anche al raggiungimento della luminosità minima o massima."
+          "name": "Conserva le proporzioni ai limiti",
+          "description": "Se abilitato, le proporzioni di luminosità tra le luci vengono conservate anche quando il gruppo raggiunge la luminosità minima o massima. Si applica solo alla modalità luminosità relativa."
         },
         "brightness_strategy": {
           "name": "Luminosità rappresentativa",
@@ -153,6 +161,12 @@
     }
   },
   "selector": {
+    "brightness_mode": {
+      "options": {
+        "relative": "Relativa",
+        "absolute": "Assoluta"
+      }
+    },
     "brightness_strategy": {
       "options": {
         "average": "Media",

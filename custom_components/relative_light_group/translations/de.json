@@ -11,7 +11,8 @@
           "hide_members": "Mitglieder ausblenden",
           "remember_on_state": "Ein/Aus-Zustand merken",
           "restore_individual_brightness": "Individuelle Helligkeit wiederherstellen",
-          "remember_brightness": "Relative Helligkeit beibehalten",
+          "brightness_mode": "Helligkeitsmodus",
+          "remember_brightness": "Verhältnisse an den Grenzen beibehalten",
           "brightness_strategy": "Repräsentative Helligkeit",
           "member_diagnostics": "Mitgliedsdiagnose anzeigen",
           "debounce_enabled": "Optimistisches Status-Debouncing aktivieren",
@@ -20,8 +21,9 @@
         "data_description": {
           "all": "Wenn aktiviert, gilt die Gruppe nur als eingeschaltet, wenn alle Mitglieder eingeschaltet sind. Wenn deaktiviert, ist die Gruppe eingeschaltet, wenn ein beliebiges Mitglied eingeschaltet ist.",
           "remember_on_state": "Wenn aktiviert, werden beim erneuten Einschalten der Gruppe nur die Lichter eingeschaltet, die zuvor eingeschaltet waren.",
-          "restore_individual_brightness": "Wenn aktiviert, erhalten die Lichter beim erneuten Einschalten der Gruppe über die Gruppen-Entität wieder die Helligkeit, die sie vor dem Ausschalten der Gruppe hatten. Lichter ohne gespeicherte Helligkeit (z. B. nur Ein/Aus) schalten sich wie gewohnt ein. Wenn die Gruppe mit einer expliziten Helligkeit eingeschaltet wird, gilt dieser Wert für alle Ziele.",
-          "remember_brightness": "Wenn aktiviert, behält die Gruppe die Helligkeitsverhältnisse zwischen den Lichtern bei. Die Verhältnisse bleiben erhalten, auch wenn die Gruppe minimale oder maximale Helligkeit erreicht. Die individuelle Helligkeit kann nur direkt an jedem Licht geändert werden, nicht über die Gruppe.",
+          "restore_individual_brightness": "Wenn aktiviert, erhalten die Lichter beim erneuten Einschalten der Gruppe über die Gruppen-Entität wieder die Helligkeit, die sie vor dem Ausschalten der Gruppe hatten. Lichter ohne gespeicherte Helligkeit (z. B. nur Ein/Aus) schalten sich wie gewohnt ein. Wenn die Gruppe mit einer expliziten Helligkeit eingeschaltet wird, wird diese gemäß dem Helligkeitsmodus angewendet.",
+          "brightness_mode": "Relativ passt jedes eingeschaltete Licht proportional an. Absolut stellt alle eingeschalteten Lichter auf dieselbe Helligkeit. In beiden Modi bleiben ausgeschaltete Lichter aus, solange die Gruppe eingeschaltet ist. Relativ ist die Standardeinstellung.",
+          "remember_brightness": "Wenn aktiviert, bleiben die Helligkeitsverhältnisse zwischen den Lichtern erhalten, auch wenn die Gruppe minimale oder maximale Helligkeit erreicht. Die individuelle Helligkeit kann nur direkt an jedem Licht geändert werden, nicht über die Gruppe. Gilt nur für den relativen Helligkeitsmodus.",
           "brightness_strategy": "Legt fest, wie die Gruppenhelligkeit aus den eingeschalteten Lichtern berechnet wird. Durchschnitt ist die Standardeinstellung.",
           "member_diagnostics": "Wenn aktiviert, zeigt die Gruppe kompakte Attribute mit Mitgliedszuständen und gespeicherten Helligkeiten zur Diagnose an.",
           "debounce_enabled": "Wenn aktiviert, ignoriert die Gruppe Statusaktualisierungen der Mitglieder für einen kurzen Zeitraum nach einem Befehl, damit der UI-Schieberegler nicht springt.",
@@ -49,7 +51,8 @@
           "hide_members": "Mitglieder ausblenden",
           "remember_on_state": "Ein/Aus-Zustand merken",
           "restore_individual_brightness": "Individuelle Helligkeit wiederherstellen",
-          "remember_brightness": "Relative Helligkeit beibehalten",
+          "brightness_mode": "Helligkeitsmodus",
+          "remember_brightness": "Verhältnisse an den Grenzen beibehalten",
           "brightness_strategy": "Repräsentative Helligkeit",
           "member_diagnostics": "Mitgliedsdiagnose anzeigen",
           "debounce_enabled": "Optimistisches Status-Debouncing aktivieren",
@@ -58,8 +61,9 @@
         "data_description": {
           "all": "Wenn aktiviert, gilt die Gruppe nur als eingeschaltet, wenn alle Mitglieder eingeschaltet sind. Wenn deaktiviert, ist die Gruppe eingeschaltet, wenn ein beliebiges Mitglied eingeschaltet ist.",
           "remember_on_state": "Wenn aktiviert, werden beim erneuten Einschalten der Gruppe nur die Lichter eingeschaltet, die zuvor eingeschaltet waren.",
-          "restore_individual_brightness": "Wenn aktiviert, erhalten die Lichter beim erneuten Einschalten der Gruppe über die Gruppen-Entität wieder die Helligkeit, die sie vor dem Ausschalten der Gruppe hatten. Lichter ohne gespeicherte Helligkeit (z. B. nur Ein/Aus) schalten sich wie gewohnt ein. Wenn die Gruppe mit einer expliziten Helligkeit eingeschaltet wird, gilt dieser Wert für alle Ziele.",
-          "remember_brightness": "Wenn aktiviert, behält die Gruppe die Helligkeitsverhältnisse zwischen den Lichtern bei. Die Verhältnisse bleiben erhalten, auch wenn die Gruppe minimale oder maximale Helligkeit erreicht. Die individuelle Helligkeit kann nur direkt an jedem Licht geändert werden, nicht über die Gruppe.",
+          "restore_individual_brightness": "Wenn aktiviert, erhalten die Lichter beim erneuten Einschalten der Gruppe über die Gruppen-Entität wieder die Helligkeit, die sie vor dem Ausschalten der Gruppe hatten. Lichter ohne gespeicherte Helligkeit (z. B. nur Ein/Aus) schalten sich wie gewohnt ein. Wenn die Gruppe mit einer expliziten Helligkeit eingeschaltet wird, wird diese gemäß dem Helligkeitsmodus angewendet.",
+          "brightness_mode": "Relativ passt jedes eingeschaltete Licht proportional an. Absolut stellt alle eingeschalteten Lichter auf dieselbe Helligkeit. In beiden Modi bleiben ausgeschaltete Lichter aus, solange die Gruppe eingeschaltet ist. Relativ ist die Standardeinstellung.",
+          "remember_brightness": "Wenn aktiviert, bleiben die Helligkeitsverhältnisse zwischen den Lichtern erhalten, auch wenn die Gruppe minimale oder maximale Helligkeit erreicht. Die individuelle Helligkeit kann nur direkt an jedem Licht geändert werden, nicht über die Gruppe. Gilt nur für den relativen Helligkeitsmodus.",
           "brightness_strategy": "Legt fest, wie die Gruppenhelligkeit aus den eingeschalteten Lichtern berechnet wird. Durchschnitt ist die Standardeinstellung.",
           "member_diagnostics": "Wenn aktiviert, zeigt die Gruppe kompakte Attribute mit Mitgliedszuständen und gespeicherten Helligkeiten zur Diagnose an.",
           "debounce_enabled": "Wenn aktiviert, ignoriert die Gruppe Statusaktualisierungen der Mitglieder für einen kurzen Zeitraum nach einem Befehl, damit der UI-Schieberegler nicht springt.",
@@ -99,9 +103,13 @@
           "name": "Individuelle Helligkeit wiederherstellen",
           "description": "Wenn aktiviert, erhalten die Lichter beim erneuten Einschalten der Gruppe über die Gruppen-Entität wieder die Helligkeit, die sie vor dem Ausschalten der Gruppe hatten."
         },
+        "brightness_mode": {
+          "name": "Helligkeitsmodus",
+          "description": "Relativ passt jedes eingeschaltete Licht proportional an. Absolut stellt alle eingeschalteten Lichter auf dieselbe Helligkeit. In beiden Modi bleiben ausgeschaltete Lichter aus, solange die Gruppe eingeschaltet ist. Relativ ist die Standardeinstellung."
+        },
         "remember_brightness": {
-          "name": "Relative Helligkeit beibehalten",
-          "description": "Wenn aktiviert, behält die Gruppe die Helligkeitsverhältnisse zwischen den Lichtern bei. Sie bleiben erhalten, auch wenn die Gruppe minimale oder maximale Helligkeit erreicht."
+          "name": "Verhältnisse an den Grenzen beibehalten",
+          "description": "Wenn aktiviert, bleiben die Helligkeitsverhältnisse zwischen den Lichtern erhalten, auch wenn die Gruppe minimale oder maximale Helligkeit erreicht. Gilt nur für den relativen Helligkeitsmodus."
         },
         "brightness_strategy": {
           "name": "Repräsentative Helligkeit",
@@ -153,6 +161,12 @@
     }
   },
   "selector": {
+    "brightness_mode": {
+      "options": {
+        "relative": "Relativ",
+        "absolute": "Absolut"
+      }
+    },
     "brightness_strategy": {
       "options": {
         "average": "Durchschnitt",

@@ -28,8 +28,10 @@ from homeassistant.helpers import (
 )
 
 from .const import (
+    BRIGHTNESS_MODES,
     BRIGHTNESS_STRATEGIES,
     CONF_ALL,
+    CONF_BRIGHTNESS_MODE,
     CONF_BRIGHTNESS_STRATEGY,
     CONF_DEBOUNCE_ENABLED,
     CONF_DEBOUNCE_TIME,
@@ -61,6 +63,7 @@ OPTION_KEYS: tuple[str, ...] = (
     CONF_HIDE_MEMBERS,
     CONF_REMEMBER_ON_STATE,
     CONF_RESTORE_INDIVIDUAL_BRIGHTNESS,
+    CONF_BRIGHTNESS_MODE,
     CONF_REMEMBER_BRIGHTNESS,
     CONF_BRIGHTNESS_STRATEGY,
     CONF_MEMBER_DIAGNOSTICS,
@@ -74,6 +77,7 @@ SET_OPTIONS_SCHEMA = cv.make_entity_service_schema(
         vol.Optional(CONF_HIDE_MEMBERS): cv.boolean,
         vol.Optional(CONF_REMEMBER_ON_STATE): cv.boolean,
         vol.Optional(CONF_RESTORE_INDIVIDUAL_BRIGHTNESS): cv.boolean,
+        vol.Optional(CONF_BRIGHTNESS_MODE): vol.In(BRIGHTNESS_MODES),
         vol.Optional(CONF_REMEMBER_BRIGHTNESS): cv.boolean,
         vol.Optional(CONF_BRIGHTNESS_STRATEGY): vol.In(BRIGHTNESS_STRATEGIES),
         vol.Optional(CONF_MEMBER_DIAGNOSTICS): cv.boolean,

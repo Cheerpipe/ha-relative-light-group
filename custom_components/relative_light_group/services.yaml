@@ -40,11 +40,24 @@ set_options:
       example: true
       selector:
         boolean:
-    remember_brightness:
-      name: Maintain relative brightness
+    brightness_mode:
+      name: Brightness mode
       description: >-
-        If enabled, the group keeps brightness ratios between lights. Proportions are
-        preserved even when the group reaches minimum or maximum brightness.
+        Relative adjusts each light that is on in proportion. Absolute sets every light
+        that is on to the same brightness. Relative is the default.
+      example: relative
+      selector:
+        select:
+          translation_key: brightness_mode
+          options:
+            - relative
+            - absolute
+    remember_brightness:
+      name: Preserve ratios at limits
+      description: >-
+        If enabled, the brightness ratios between lights are preserved even when the
+        group reaches minimum or maximum brightness. Only applies to the relative
+        brightness mode.
       example: false
       selector:
         boolean:
