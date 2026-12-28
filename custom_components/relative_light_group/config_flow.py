@@ -29,6 +29,7 @@ from .const import (
     CONF_BRIGHTNESS_STRATEGY,
     CONF_HIDE_MEMBERS,
     CONF_MEMBER_DIAGNOSTICS,
+    CONF_NESTED_GROUPS,
     CONF_REMEMBER_BRIGHTNESS,
     CONF_REMEMBER_ON_STATE,
     CONF_RESTORE_INDIVIDUAL_BRIGHTNESS,
@@ -39,11 +40,13 @@ from .const import (
     DEFAULT_DEBOUNCE_ENABLED,
     DEFAULT_DEBOUNCE_TIME,
     DEFAULT_MEMBER_DIAGNOSTICS,
+    DEFAULT_NESTED_GROUPS,
     DOMAIN,
+    NESTED_GROUPS_MODES,
 )
 from .entity import GroupEntity
 from .light import async_create_preview_light
-from .services import validate_member_entities
+from .services import validate_member_entities, validate_shared_lights
 from .visibility import (
     restore_member_visibility_if_hidden_by_integration,
     set_member_visibility,
@@ -68,6 +71,14 @@ def light_config_schema() -> vol.Schema:
             vol.Required(
                 CONF_RESTORE_INDIVIDUAL_BRIGHTNESS, default=False
             ): selector.BooleanSelector(),
+            vol.Required(
+                CONF_NESTED_GROUPS, default=DEFAULT_NESTED_GROUPS
+            ): selector.SelectSelector(
+                selector.SelectSelectorConfig(
+                    options=list(NESTED_GROUPS_MODES),
+                    translation_key=CONF_NESTED_GROUPS,
+                )
+            ),
             vol.Required(
                 CONF_BRIGHTNESS_MODE, default=DEFAULT_BRIGHTNESS_MODE
             ): selector.SelectSelector(
@@ -137,6 +148,14 @@ async def light_options_schema(
                 CONF_RESTORE_INDIVIDUAL_BRIGHTNESS, default=False
             ): selector.BooleanSelector(),
             vol.Required(
+                CONF_NESTED_GROUPS, default=DEFAULT_NESTED_GROUPS
+            ): selector.SelectSelector(
+                selector.SelectSelectorConfig(
+                    options=list(NESTED_GROUPS_MODES),
+                    translation_key=CONF_NESTED_GROUPS,
+                )
+            ),
+            vol.Required(
                 CONF_BRIGHTNESS_MODE, default=DEFAULT_BRIGHTNESS_MODE
             ): selector.SelectSelector(
                 selector.SelectSelectorConfig(
@@ -182,7 +201,7 @@ LIGHT_CONFIG_SCHEMA = light_config_schema()
 async def _async_validate_entities(
     handler: SchemaCommonFlowHandler, user_input: dict[str, Any]
 ) -> dict[str, Any]:
-    """Reject members with invalid domain, self-references or nested groups.
+    """Reject members with invalid domain and self or circular references.
 
     Runs after the schema validates types/format. Maps validation errors to
     `SchemaFlowError` so the form re-renders with a localized error.
@@ -204,6 +223,14 @@ async def _async_validate_entities(
     try:
         validated = validate_member_entities(
             hass, list(entities), own_entity_ids
+        )
+        validate_shared_lights(
+            hass,
+            validated,
+            user_input.get(CONF_NESTED_GROUPS, DEFAULT_NESTED_GROUPS),
+            parent.config_entry
+            if isinstance(parent, SchemaOptionsFlowHandler)
+            else None,
         )
     except ServiceValidationError as err:
         raise SchemaFlowError(err.translation_key or "invalid_entities") from err

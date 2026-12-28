@@ -30,6 +30,7 @@ class GroupEntity(Entity):
 
     _attr_should_poll = False
     _entity_ids: list[str]
+    _member_tracking_unsub: CALLBACK_TYPE | None = None
 
     @callback
     def async_start_preview(
@@ -68,6 +69,22 @@ class GroupEntity(Entity):
                 continue
             self.async_update_supported_features(entity_id, state)
 
+        self._async_track_members()
+        self.async_on_remove(self._async_untrack_members)
+        self.async_on_remove(start.async_at_start(self.hass, self._update_at_start))
+
+    @callback
+    def _async_untrack_members(self) -> None:
+        """Stop following the members."""
+        if self._member_tracking_unsub is not None:
+            self._member_tracking_unsub()
+            self._member_tracking_unsub = None
+
+    @callback
+    def _async_track_members(self) -> None:
+        """Follow the current members, replacing any previous tracking."""
+        self._async_untrack_members()
+
         @callback
         def async_state_changed_listener(
             event: Event[EventStateChangedData],
@@ -81,12 +98,9 @@ class GroupEntity(Entity):
                 return
             self.async_defer_or_update_ha_state()
 
-        self.async_on_remove(
-            async_track_state_change_event(
-                self.hass, self._entity_ids, async_state_changed_listener
-            )
+        self._member_tracking_unsub = async_track_state_change_event(
+            self.hass, self._entity_ids, async_state_changed_listener
         )
-        self.async_on_remove(start.async_at_start(self.hass, self._update_at_start))
 
     @callback
     def _update_at_start(self, _: HomeAssistant) -> None:

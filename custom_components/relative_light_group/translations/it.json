@@ -11,6 +11,7 @@
           "hide_members": "Nascondi membri",
           "remember_on_state": "Ricorda stato acceso/spento",
           "restore_individual_brightness": "Ripristina luminosità individuale",
+          "nested_groups": "Gruppi dentro questo gruppo",
           "brightness_mode": "Modalità luminosità",
           "remember_brightness": "Conserva le proporzioni ai limiti",
           "brightness_strategy": "Luminosità rappresentativa",
@@ -22,6 +23,7 @@
           "all": "Se abilitato, il gruppo è considerato acceso solo quando tutti i membri sono accesi. Se disabilitato, il gruppo è acceso quando un qualsiasi membro è acceso.",
           "remember_on_state": "Se abilitato, quando il gruppo viene spento e riacceso, si accenderanno solo le luci che erano precedentemente accese.",
           "restore_individual_brightness": "Se abilitato, spegnendo e riaccendendo il gruppo dall'entità del gruppo, ogni luce che si accende torna alla luminosità che aveva prima che il gruppo venisse spento. Le luci senza luminosità memorizzata (ad esempio solo on/off) si accendono come al solito. Se riaccendi il gruppo con una luminosità esplicita, questa viene applicata secondo la modalità luminosità.",
+          "nested_groups": "Conta solo quando un membro è un altro gruppo. Cascata tratta ogni gruppo come una sola luce che segue le proprie regole. Assorbi controlla direttamente tutte le luci di quei gruppi, solo con le regole di questo gruppo. Cascata è l'opzione predefinita.",
           "brightness_mode": "Relativa regola in proporzione ogni luce accesa. Assoluta imposta tutte le luci accese alla stessa luminosità. In entrambe le modalità, le luci spente restano spente mentre il gruppo è acceso. Relativa è il valore predefinito.",
           "remember_brightness": "Se abilitato, le proporzioni di luminosità tra le luci vengono conservate anche quando il gruppo raggiunge la luminosità minima o massima. La luminosità individuale può essere modificata solo direttamente su ogni luce, non dal gruppo. Si applica solo alla modalità luminosità relativa.",
           "brightness_strategy": "Definisce come viene calcolata la luminosità del gruppo dalle luci accese. La media è il valore predefinito.",
@@ -36,7 +38,8 @@
       "invalid_domain": "{entity_id} non è un'entità luce. Sono ammesse solo entità del dominio 'light'.",
       "self_reference": "{entity_id} non può essere membro di se stesso.",
       "unknown_entity": "{entity_id} non esiste.",
-      "nested_relative_group": "{entity_id} appartiene a un altro Gruppo Luci Relativo; l'annidamento non è supportato.",
+      "circular_reference": "Uno dei gruppi selezionati contiene già questo gruppo, direttamente o tramite altri gruppi.",
+      "shared_light": "Due membri controllano la stessa luce, che riceverebbe comandi contrastanti. Rimuovine uno o scegli Assorbi.",
       "empty_group": "Il gruppo deve contenere almeno una luce.",
       "invalid_entities": "Una o più entità selezionate non sono valide.",
       "invalid_brightness_strategy": "La strategia di luminosità selezionata non è valida."
@@ -51,6 +54,7 @@
           "hide_members": "Nascondi membri",
           "remember_on_state": "Ricorda stato acceso/spento",
           "restore_individual_brightness": "Ripristina luminosità individuale",
+          "nested_groups": "Gruppi dentro questo gruppo",
           "brightness_mode": "Modalità luminosità",
           "remember_brightness": "Conserva le proporzioni ai limiti",
           "brightness_strategy": "Luminosità rappresentativa",
@@ -62,6 +66,7 @@
           "all": "Se abilitato, il gruppo è considerato acceso solo quando tutti i membri sono accesi. Se disabilitato, il gruppo è acceso quando un qualsiasi membro è acceso.",
           "remember_on_state": "Se abilitato, quando il gruppo viene spento e riacceso, si accenderanno solo le luci che erano precedentemente accese.",
           "restore_individual_brightness": "Se abilitato, spegnendo e riaccendendo il gruppo dall'entità del gruppo, ogni luce che si accende torna alla luminosità che aveva prima che il gruppo venisse spento. Le luci senza luminosità memorizzata (ad esempio solo on/off) si accendono come al solito. Se riaccendi il gruppo con una luminosità esplicita, questa viene applicata secondo la modalità luminosità.",
+          "nested_groups": "Conta solo quando un membro è un altro gruppo. Cascata tratta ogni gruppo come una sola luce che segue le proprie regole. Assorbi controlla direttamente tutte le luci di quei gruppi, solo con le regole di questo gruppo. Cascata è l'opzione predefinita.",
           "brightness_mode": "Relativa regola in proporzione ogni luce accesa. Assoluta imposta tutte le luci accese alla stessa luminosità. In entrambe le modalità, le luci spente restano spente mentre il gruppo è acceso. Relativa è il valore predefinito.",
           "remember_brightness": "Se abilitato, le proporzioni di luminosità tra le luci vengono conservate anche quando il gruppo raggiunge la luminosità minima o massima. La luminosità individuale può essere modificata solo direttamente su ogni luce, non dal gruppo. Si applica solo alla modalità luminosità relativa.",
           "brightness_strategy": "Definisce come viene calcolata la luminosità del gruppo dalle luci accese. La media è il valore predefinito.",
@@ -76,7 +81,8 @@
       "invalid_domain": "{entity_id} non è un'entità luce. Sono ammesse solo entità del dominio 'light'.",
       "self_reference": "{entity_id} non può essere membro di se stesso.",
       "unknown_entity": "{entity_id} non esiste.",
-      "nested_relative_group": "{entity_id} appartiene a un altro Gruppo Luci Relativo; l'annidamento non è supportato.",
+      "circular_reference": "Uno dei gruppi selezionati contiene già questo gruppo, direttamente o tramite altri gruppi.",
+      "shared_light": "Due membri controllano la stessa luce, che riceverebbe comandi contrastanti. Rimuovine uno o scegli Assorbi.",
       "empty_group": "Il gruppo deve contenere almeno una luce.",
       "invalid_entities": "Una o più entità selezionate non sono valide.",
       "invalid_brightness_strategy": "La strategia di luminosità selezionata non è valida."
@@ -102,6 +108,10 @@
         "restore_individual_brightness": {
           "name": "Ripristina luminosità individuale",
           "description": "Se abilitato, spegnendo e riaccendendo il gruppo dall'entità del gruppo, ogni luce torna alla luminosità che aveva prima che il gruppo venisse spento."
+        },
+        "nested_groups": {
+          "name": "Gruppi dentro questo gruppo",
+          "description": "Conta solo quando un membro è un altro gruppo. Cascata tratta ogni gruppo come una sola luce che segue le proprie regole. Assorbi controlla direttamente tutte le luci di quei gruppi, solo con le regole di questo gruppo. Cascata è l'opzione predefinita."
         },
         "brightness_mode": {
           "name": "Modalità luminosità",
@@ -131,7 +141,7 @@
     },
     "add_lights": {
       "name": "Aggiungi luci al gruppo",
-      "description": "Aggiunge una o più luci all'elenco dei membri del gruppo. Le luci già presenti vengono ignorate. Le luci che appartengono a un altro Gruppo Luci Relativo vengono rifiutate per evitare riferimenti circolari.",
+      "description": "Aggiunge una o più luci all'elenco dei membri del gruppo. Le luci già presenti vengono ignorate. I gruppi che contengono già questo gruppo vengono rifiutati per evitare riferimenti circolari.",
       "fields": {
         "entities": {
           "name": "Luci da aggiungere",
@@ -151,7 +161,7 @@
     },
     "set_lights": {
       "name": "Sostituisci le luci del gruppo",
-      "description": "Sostituisce l'elenco dei membri del gruppo con le luci fornite. L'elenco non può essere vuoto e non può contenere entità che appartengono a un altro Gruppo Luci Relativo.",
+      "description": "Sostituisce l'elenco dei membri del gruppo con le luci fornite. L'elenco non può essere vuoto e non può contenere un gruppo che contiene già questo.",
       "fields": {
         "entities": {
           "name": "Luci",
@@ -161,6 +171,12 @@
     }
   },
   "selector": {
+    "nested_groups": {
+      "options": {
+        "cascade": "Cascata: ogni gruppo conta come una luce",
+        "absorb": "Assorbi: controlla direttamente tutte le loro luci"
+      }
+    },
     "brightness_mode": {
       "options": {
         "relative": "Relativa",
@@ -198,8 +214,11 @@
     "unknown_entity": {
       "message": "{entity_id} non esiste."
     },
-    "nested_relative_group": {
-      "message": "{entity_id} appartiene a un altro Gruppo Luci Relativo; l'annidamento non è supportato."
+    "circular_reference": {
+      "message": "{entity_id} contiene già questo gruppo, direttamente o tramite altri gruppi."
+    },
+    "shared_light": {
+      "message": "Più di un membro controlla {entity_id}, che riceverebbe comandi contrastanti. Rimuovine uno o imposta nested_groups su absorb."
     },
     "invalid_entities": {
       "message": "Entità non valide: {error}."

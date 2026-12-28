@@ -11,6 +11,7 @@
           "hide_members": "Hide members",
           "remember_on_state": "Remember on/off state",
           "restore_individual_brightness": "Restore individual brightness",
+          "nested_groups": "Groups inside this group",
           "brightness_mode": "Brightness mode",
           "remember_brightness": "Preserve ratios at limits",
           "brightness_strategy": "Representative brightness",
@@ -22,6 +23,7 @@
           "all": "If enabled, the group is considered on only when all members are on. If disabled, the group is on when any member is on.",
           "remember_on_state": "If enabled, when the group is turned off and on again, only the lights that were previously on will turn on.",
           "restore_individual_brightness": "If enabled, when you turn the group off and on again from the group entity, each light that turns on is set to the brightness it had before the group was turned off. Lights without a stored brightness (for example on/off-only) turn on as usual. If you turn the group on with an explicit brightness, that brightness is applied according to the brightness mode instead.",
+          "nested_groups": "Only matters when a member is another group. Cascade treats each group as one light that follows its own rules. Absorb controls every light inside those groups directly, with the rules of this group only. Cascade is the default.",
           "brightness_mode": "Relative adjusts each light that is on in proportion. Absolute sets every light that is on to the same brightness. In both modes, lights that are off stay off while the group is on. Relative is the default.",
           "remember_brightness": "If enabled, the brightness ratios between lights are preserved even when the group reaches minimum or maximum brightness. Individual brightness can only be changed directly on each light, not from the group. Only applies to the relative brightness mode.",
           "brightness_strategy": "How the group brightness is calculated from the lights that are on. Average is the default.",
@@ -36,7 +38,8 @@
       "invalid_domain": "{entity_id} is not a light entity. Only entities from the 'light' domain are allowed.",
       "self_reference": "{entity_id} cannot be a member of itself.",
       "unknown_entity": "{entity_id} does not exist.",
-      "nested_relative_group": "{entity_id} belongs to another Relative Light Group; nesting is not supported.",
+      "circular_reference": "One of the selected groups already contains this group, directly or through other groups.",
+      "shared_light": "Two members control the same light, so it would get conflicting commands. Remove one of them or choose Absorb.",
       "empty_group": "The group must contain at least one light.",
       "invalid_entities": "One or more selected entities are invalid.",
       "invalid_brightness_strategy": "The selected brightness strategy is invalid."
@@ -51,6 +54,7 @@
           "hide_members": "Hide members",
           "remember_on_state": "Remember on/off state",
           "restore_individual_brightness": "Restore individual brightness",
+          "nested_groups": "Groups inside this group",
           "brightness_mode": "Brightness mode",
           "remember_brightness": "Preserve ratios at limits",
           "brightness_strategy": "Representative brightness",
@@ -62,6 +66,7 @@
           "all": "If enabled, the group is considered on only when all members are on. If disabled, the group is on when any member is on.",
           "remember_on_state": "If enabled, when the group is turned off and on again, only the lights that were previously on will turn on.",
           "restore_individual_brightness": "If enabled, when you turn the group off and on again from the group entity, each light that turns on is set to the brightness it had before the group was turned off. Lights without a stored brightness (for example on/off-only) turn on as usual. If you turn the group on with an explicit brightness, that brightness is applied according to the brightness mode instead.",
+          "nested_groups": "Only matters when a member is another group. Cascade treats each group as one light that follows its own rules. Absorb controls every light inside those groups directly, with the rules of this group only. Cascade is the default.",
           "brightness_mode": "Relative adjusts each light that is on in proportion. Absolute sets every light that is on to the same brightness. In both modes, lights that are off stay off while the group is on. Relative is the default.",
           "remember_brightness": "If enabled, the brightness ratios between lights are preserved even when the group reaches minimum or maximum brightness. Individual brightness can only be changed directly on each light, not from the group. Only applies to the relative brightness mode.",
           "brightness_strategy": "How the group brightness is calculated from the lights that are on. Average is the default.",
@@ -76,7 +81,8 @@
       "invalid_domain": "{entity_id} is not a light entity. Only entities from the 'light' domain are allowed.",
       "self_reference": "{entity_id} cannot be a member of itself.",
       "unknown_entity": "{entity_id} does not exist.",
-      "nested_relative_group": "{entity_id} belongs to another Relative Light Group; nesting is not supported.",
+      "circular_reference": "One of the selected groups already contains this group, directly or through other groups.",
+      "shared_light": "Two members control the same light, so it would get conflicting commands. Remove one of them or choose Absorb.",
       "empty_group": "The group must contain at least one light.",
       "invalid_entities": "One or more selected entities are invalid.",
       "invalid_brightness_strategy": "The selected brightness strategy is invalid."
@@ -102,6 +108,10 @@
         "restore_individual_brightness": {
           "name": "Restore individual brightness",
           "description": "If enabled, when you turn the group off and on again from the group entity, each light that turns on is set to the brightness it had before the group was turned off."
+        },
+        "nested_groups": {
+          "name": "Groups inside this group",
+          "description": "Only matters when a member is another group. Cascade treats each group as one light that follows its own rules. Absorb controls every light inside those groups directly, with the rules of this group only. Cascade is the default."
         },
         "brightness_mode": {
           "name": "Brightness mode",
@@ -131,7 +141,7 @@
     },
     "add_lights": {
       "name": "Add lights to group",
-      "description": "Append one or more lights to the group's member list. Lights already in the group are ignored. Lights that belong to another Relative Light Group are rejected to prevent circular references.",
+      "description": "Append one or more lights to the group's member list. Lights already in the group are ignored. Groups that already contain this group are rejected to prevent circular references.",
       "fields": {
         "entities": {
           "name": "Lights to add",
@@ -151,7 +161,7 @@
     },
     "set_lights": {
       "name": "Replace group lights",
-      "description": "Replace the group's member list with the provided lights. The list cannot be empty and cannot contain entities that belong to another Relative Light Group.",
+      "description": "Replace the group's member list with the provided lights. The list cannot be empty and cannot contain a group that already contains this one.",
       "fields": {
         "entities": {
           "name": "Lights",
@@ -161,6 +171,12 @@
     }
   },
   "selector": {
+    "nested_groups": {
+      "options": {
+        "cascade": "Cascade: each group counts as one light",
+        "absorb": "Absorb: control all their lights directly"
+      }
+    },
     "brightness_mode": {
       "options": {
         "relative": "Relative",
@@ -198,8 +214,11 @@
     "unknown_entity": {
       "message": "{entity_id} does not exist."
     },
-    "nested_relative_group": {
-      "message": "{entity_id} belongs to another Relative Light Group; nesting is not supported."
+    "circular_reference": {
+      "message": "{entity_id} already contains this group, directly or through other groups."
+    },
+    "shared_light": {
+      "message": "More than one member controls {entity_id}, so it would get conflicting commands. Remove one of them or set nested_groups to absorb."
     },
     "invalid_entities": {
       "message": "Invalid entities: {error}."

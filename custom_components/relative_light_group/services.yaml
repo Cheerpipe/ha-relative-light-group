@@ -40,6 +40,18 @@ set_options:
       example: true
       selector:
         boolean:
+    nested_groups:
+      name: Groups inside this group
+      description: >-
+        Cascade treats each group as one light that follows its own rules. Absorb
+        controls every light inside those groups directly. Cascade is the default.
+      example: cascade
+      selector:
+        select:
+          translation_key: nested_groups
+          options:
+            - cascade
+            - absorb
     brightness_mode:
       name: Brightness mode
       description: >-
@@ -109,7 +121,7 @@ add_lights:
   name: Add lights to group
   description: >-
     Append one or more lights to the group's member list. Lights already in the
-    group are ignored. Lights that belong to another Relative Light Group are
+    group are ignored. Groups that already contain this group are
     rejected to prevent circular references.
   target:
     entity:
@@ -151,8 +163,7 @@ set_lights:
   name: Replace group lights
   description: >-
     Replace the group's member list with the provided lights. The list cannot
-    be empty and cannot contain entities that belong to another Relative Light
-    Group.
+    be empty and cannot contain a group that already contains this one.
   target:
     entity:
       integration: relative_light_group

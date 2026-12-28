@@ -11,6 +11,7 @@
           "hide_members": "Ocultar miembros",
           "remember_on_state": "Recordar estado encendido/apagado",
           "restore_individual_brightness": "Restaurar brillo individual",
+          "nested_groups": "Grupos dentro de este grupo",
           "brightness_mode": "Modo de brillo",
           "remember_brightness": "Preservar proporciones en los límites",
           "brightness_strategy": "Brillo representativo",
@@ -22,6 +23,7 @@
           "all": "Si está activado, el grupo se considera encendido solo cuando todos los miembros están encendidos. Si está desactivado, el grupo está encendido cuando cualquier miembro está encendido.",
           "remember_on_state": "Si está activado, cuando el grupo se apaga y se vuelve a encender, solo se encenderán las luces que estaban previamente encendidas.",
           "restore_individual_brightness": "Si está activado, al apagar y volver a encender el grupo desde la entidad del grupo, cada luz que se enciende recupera el brillo que tenía antes de apagar el grupo. Las luces sin brillo guardado (por ejemplo solo encendido/apagado) se encienden con su comportamiento habitual. Si enciendes el grupo con un brillo explícito, ese brillo se aplica según el modo de brillo.",
+          "nested_groups": "Solo importa cuando un miembro es otro grupo. Cascada trata cada grupo como una sola luz que sigue sus propias reglas. Absorber controla directamente todas las luces de esos grupos, solo con las reglas de este grupo. Cascada es la opción predeterminada.",
           "brightness_mode": "Relativo ajusta en proporción cada luz encendida. Absoluto pone todas las luces encendidas al mismo brillo. En ambos modos, las luces apagadas siguen apagadas mientras el grupo está encendido. Relativo es el valor predeterminado.",
           "remember_brightness": "Si está activado, las proporciones de brillo entre las luces se conservan incluso cuando el grupo alcanza el brillo mínimo o máximo. El brillo individual solo puede modificarse directamente en cada luz, no desde el grupo. Solo se aplica al modo de brillo relativo.",
           "brightness_strategy": "Cómo se calcula el brillo del grupo a partir de las luces encendidas. Promedio es el valor predeterminado.",
@@ -36,7 +38,8 @@
       "invalid_domain": "{entity_id} no es una entidad de luz. Solo se permiten entidades del dominio 'light'.",
       "self_reference": "{entity_id} no puede ser miembro de sí mismo.",
       "unknown_entity": "{entity_id} no existe.",
-      "nested_relative_group": "{entity_id} pertenece a otro Grupo de luces relativo; no se admite el anidamiento.",
+      "circular_reference": "Uno de los grupos seleccionados ya contiene este grupo, directamente o a través de otros grupos.",
+      "shared_light": "Dos miembros controlan la misma luz, que recibiría órdenes contradictorias. Quita uno de ellos o elige Absorber.",
       "empty_group": "El grupo debe contener al menos una luz.",
       "invalid_entities": "Una o más entidades seleccionadas no son válidas.",
       "invalid_brightness_strategy": "La estrategia de brillo seleccionada no es válida."
@@ -51,6 +54,7 @@
           "hide_members": "Ocultar miembros",
           "remember_on_state": "Recordar estado encendido/apagado",
           "restore_individual_brightness": "Restaurar brillo individual",
+          "nested_groups": "Grupos dentro de este grupo",
           "brightness_mode": "Modo de brillo",
           "remember_brightness": "Preservar proporciones en los límites",
           "brightness_strategy": "Brillo representativo",
@@ -62,6 +66,7 @@
           "all": "Si está activado, el grupo se considera encendido solo cuando todos los miembros están encendidos. Si está desactivado, el grupo está encendido cuando cualquier miembro está encendido.",
           "remember_on_state": "Si está activado, cuando el grupo se apaga y se vuelve a encender, solo se encenderán las luces que estaban previamente encendidas.",
           "restore_individual_brightness": "Si está activado, al apagar y volver a encender el grupo desde la entidad del grupo, cada luz que se enciende recupera el brillo que tenía antes de apagar el grupo. Las luces sin brillo guardado (por ejemplo solo encendido/apagado) se encienden con su comportamiento habitual. Si enciendes el grupo con un brillo explícito, ese brillo se aplica según el modo de brillo.",
+          "nested_groups": "Solo importa cuando un miembro es otro grupo. Cascada trata cada grupo como una sola luz que sigue sus propias reglas. Absorber controla directamente todas las luces de esos grupos, solo con las reglas de este grupo. Cascada es la opción predeterminada.",
           "brightness_mode": "Relativo ajusta en proporción cada luz encendida. Absoluto pone todas las luces encendidas al mismo brillo. En ambos modos, las luces apagadas siguen apagadas mientras el grupo está encendido. Relativo es el valor predeterminado.",
           "remember_brightness": "Si está activado, las proporciones de brillo entre las luces se conservan incluso cuando el grupo alcanza el brillo mínimo o máximo. El brillo individual solo puede modificarse directamente en cada luz, no desde el grupo. Solo se aplica al modo de brillo relativo.",
           "brightness_strategy": "Cómo se calcula el brillo del grupo a partir de las luces encendidas. Promedio es el valor predeterminado.",
@@ -76,7 +81,8 @@
       "invalid_domain": "{entity_id} no es una entidad de luz. Solo se permiten entidades del dominio 'light'.",
       "self_reference": "{entity_id} no puede ser miembro de sí mismo.",
       "unknown_entity": "{entity_id} no existe.",
-      "nested_relative_group": "{entity_id} pertenece a otro Grupo de luces relativo; no se admite el anidamiento.",
+      "circular_reference": "Uno de los grupos seleccionados ya contiene este grupo, directamente o a través de otros grupos.",
+      "shared_light": "Dos miembros controlan la misma luz, que recibiría órdenes contradictorias. Quita uno de ellos o elige Absorber.",
       "empty_group": "El grupo debe contener al menos una luz.",
       "invalid_entities": "Una o más entidades seleccionadas no son válidas.",
       "invalid_brightness_strategy": "La estrategia de brillo seleccionada no es válida."
@@ -102,6 +108,10 @@
         "restore_individual_brightness": {
           "name": "Restaurar brillo individual",
           "description": "Si está activado, al apagar y volver a encender el grupo desde la entidad del grupo, cada luz recupera el brillo que tenía antes de apagar el grupo."
+        },
+        "nested_groups": {
+          "name": "Grupos dentro de este grupo",
+          "description": "Solo importa cuando un miembro es otro grupo. Cascada trata cada grupo como una sola luz que sigue sus propias reglas. Absorber controla directamente todas las luces de esos grupos, solo con las reglas de este grupo. Cascada es la opción predeterminada."
         },
         "brightness_mode": {
           "name": "Modo de brillo",
@@ -131,7 +141,7 @@
     },
     "add_lights": {
       "name": "Añadir luces al grupo",
-      "description": "Añade una o varias luces a la lista de miembros del grupo. Las que ya están se ignoran. Se rechazan las que pertenecen a otro Grupo de luces relativo para evitar referencias circulares.",
+      "description": "Añade una o varias luces a la lista de miembros del grupo. Las que ya están se ignoran. Se rechazan los grupos que ya contienen a este para evitar referencias circulares.",
       "fields": {
         "entities": {
           "name": "Luces a añadir",
@@ -151,7 +161,7 @@
     },
     "set_lights": {
       "name": "Reemplazar luces del grupo",
-      "description": "Reemplaza la lista de miembros del grupo por las luces indicadas. La lista no puede estar vacía ni contener entidades que pertenezcan a otro Grupo de luces relativo.",
+      "description": "Reemplaza la lista de miembros del grupo por las luces indicadas. La lista no puede estar vacía ni contener un grupo que ya contenga a este.",
       "fields": {
         "entities": {
           "name": "Luces",
@@ -161,6 +171,12 @@
     }
   },
   "selector": {
+    "nested_groups": {
+      "options": {
+        "cascade": "Cascada: cada grupo cuenta como una luz",
+        "absorb": "Absorber: controlar todas sus luces directamente"
+      }
+    },
     "brightness_mode": {
       "options": {
         "relative": "Relativo",
@@ -198,8 +214,11 @@
     "unknown_entity": {
       "message": "{entity_id} no existe."
     },
-    "nested_relative_group": {
-      "message": "{entity_id} pertenece a otro Grupo de luces relativo; no se admite el anidamiento."
+    "circular_reference": {
+      "message": "{entity_id} ya contiene este grupo, directamente o a través de otros grupos."
+    },
+    "shared_light": {
+      "message": "Más de un miembro controla {entity_id}, que recibiría órdenes contradictorias. Quita uno de ellos o usa absorb en nested_groups."
     },
     "invalid_entities": {
       "message": "Entidades inválidas: {error}."

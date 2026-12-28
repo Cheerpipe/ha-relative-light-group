@@ -105,6 +105,7 @@ def base_relative_brightness_map(
     entity_ids: Iterable[str],
     base_brightness: Mapping[str, int],
     target_group_brightness: int,
+    strategy: str = DEFAULT_BRIGHTNESS_STRATEGY,
 ) -> dict[str, int]:
     """Calculate base-relative brightness targets for member lights.
 
@@ -118,8 +119,14 @@ def base_relative_brightness_map(
     if not bases:
         return {}
 
-    base_group = sum(bases.values()) / len(bases)
-    if base_group <= 0:
+    # Measure the base the way the group reports its brightness, or the group
+    # would not end up at the requested level.
+    base_group: float | None
+    if strategy == BRIGHTNESS_STRATEGY_AVERAGE:
+        base_group = sum(bases.values()) / len(bases)
+    else:
+        base_group = representative_value(list(bases.values()), strategy)
+    if not base_group:
         return {}
 
     direction = target_group_brightness - base_group

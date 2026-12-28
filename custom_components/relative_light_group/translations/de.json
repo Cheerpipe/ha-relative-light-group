@@ -11,6 +11,7 @@
           "hide_members": "Mitglieder ausblenden",
           "remember_on_state": "Ein/Aus-Zustand merken",
           "restore_individual_brightness": "Individuelle Helligkeit wiederherstellen",
+          "nested_groups": "Gruppen in dieser Gruppe",
           "brightness_mode": "Helligkeitsmodus",
           "remember_brightness": "Verhältnisse an den Grenzen beibehalten",
           "brightness_strategy": "Repräsentative Helligkeit",
@@ -22,6 +23,7 @@
           "all": "Wenn aktiviert, gilt die Gruppe nur als eingeschaltet, wenn alle Mitglieder eingeschaltet sind. Wenn deaktiviert, ist die Gruppe eingeschaltet, wenn ein beliebiges Mitglied eingeschaltet ist.",
           "remember_on_state": "Wenn aktiviert, werden beim erneuten Einschalten der Gruppe nur die Lichter eingeschaltet, die zuvor eingeschaltet waren.",
           "restore_individual_brightness": "Wenn aktiviert, erhalten die Lichter beim erneuten Einschalten der Gruppe über die Gruppen-Entität wieder die Helligkeit, die sie vor dem Ausschalten der Gruppe hatten. Lichter ohne gespeicherte Helligkeit (z. B. nur Ein/Aus) schalten sich wie gewohnt ein. Wenn die Gruppe mit einer expliziten Helligkeit eingeschaltet wird, wird diese gemäß dem Helligkeitsmodus angewendet.",
+          "nested_groups": "Nur relevant, wenn ein Mitglied selbst eine Gruppe ist. Kaskade behandelt jede Gruppe als ein Licht, das seinen eigenen Regeln folgt. Aufnehmen steuert alle Lichter dieser Gruppen direkt und nur nach den Regeln dieser Gruppe. Kaskade ist die Voreinstellung.",
           "brightness_mode": "Relativ passt jedes eingeschaltete Licht proportional an. Absolut stellt alle eingeschalteten Lichter auf dieselbe Helligkeit. In beiden Modi bleiben ausgeschaltete Lichter aus, solange die Gruppe eingeschaltet ist. Relativ ist die Standardeinstellung.",
           "remember_brightness": "Wenn aktiviert, bleiben die Helligkeitsverhältnisse zwischen den Lichtern erhalten, auch wenn die Gruppe minimale oder maximale Helligkeit erreicht. Die individuelle Helligkeit kann nur direkt an jedem Licht geändert werden, nicht über die Gruppe. Gilt nur für den relativen Helligkeitsmodus.",
           "brightness_strategy": "Legt fest, wie die Gruppenhelligkeit aus den eingeschalteten Lichtern berechnet wird. Durchschnitt ist die Standardeinstellung.",
@@ -36,7 +38,8 @@
       "invalid_domain": "{entity_id} ist keine Licht-Entität. Es sind nur Entitäten der Domäne 'light' erlaubt.",
       "self_reference": "{entity_id} kann nicht Mitglied von sich selbst sein.",
       "unknown_entity": "{entity_id} existiert nicht.",
-      "nested_relative_group": "{entity_id} gehört zu einer anderen Relativen Lichtgruppe; Verschachtelung wird nicht unterstützt.",
+      "circular_reference": "Eine der ausgewählten Gruppen enthält diese Gruppe bereits, direkt oder über andere Gruppen.",
+      "shared_light": "Zwei Mitglieder steuern dasselbe Licht, das dadurch widersprüchliche Befehle erhielte. Entferne eines davon oder wähle Aufnehmen.",
       "empty_group": "Die Gruppe muss mindestens ein Licht enthalten.",
       "invalid_entities": "Eine oder mehrere ausgewählte Entitäten sind ungültig.",
       "invalid_brightness_strategy": "Die ausgewählte Helligkeitsstrategie ist ungültig."
@@ -51,6 +54,7 @@
           "hide_members": "Mitglieder ausblenden",
           "remember_on_state": "Ein/Aus-Zustand merken",
           "restore_individual_brightness": "Individuelle Helligkeit wiederherstellen",
+          "nested_groups": "Gruppen in dieser Gruppe",
           "brightness_mode": "Helligkeitsmodus",
           "remember_brightness": "Verhältnisse an den Grenzen beibehalten",
           "brightness_strategy": "Repräsentative Helligkeit",
@@ -62,6 +66,7 @@
           "all": "Wenn aktiviert, gilt die Gruppe nur als eingeschaltet, wenn alle Mitglieder eingeschaltet sind. Wenn deaktiviert, ist die Gruppe eingeschaltet, wenn ein beliebiges Mitglied eingeschaltet ist.",
           "remember_on_state": "Wenn aktiviert, werden beim erneuten Einschalten der Gruppe nur die Lichter eingeschaltet, die zuvor eingeschaltet waren.",
           "restore_individual_brightness": "Wenn aktiviert, erhalten die Lichter beim erneuten Einschalten der Gruppe über die Gruppen-Entität wieder die Helligkeit, die sie vor dem Ausschalten der Gruppe hatten. Lichter ohne gespeicherte Helligkeit (z. B. nur Ein/Aus) schalten sich wie gewohnt ein. Wenn die Gruppe mit einer expliziten Helligkeit eingeschaltet wird, wird diese gemäß dem Helligkeitsmodus angewendet.",
+          "nested_groups": "Nur relevant, wenn ein Mitglied selbst eine Gruppe ist. Kaskade behandelt jede Gruppe als ein Licht, das seinen eigenen Regeln folgt. Aufnehmen steuert alle Lichter dieser Gruppen direkt und nur nach den Regeln dieser Gruppe. Kaskade ist die Voreinstellung.",
           "brightness_mode": "Relativ passt jedes eingeschaltete Licht proportional an. Absolut stellt alle eingeschalteten Lichter auf dieselbe Helligkeit. In beiden Modi bleiben ausgeschaltete Lichter aus, solange die Gruppe eingeschaltet ist. Relativ ist die Standardeinstellung.",
           "remember_brightness": "Wenn aktiviert, bleiben die Helligkeitsverhältnisse zwischen den Lichtern erhalten, auch wenn die Gruppe minimale oder maximale Helligkeit erreicht. Die individuelle Helligkeit kann nur direkt an jedem Licht geändert werden, nicht über die Gruppe. Gilt nur für den relativen Helligkeitsmodus.",
           "brightness_strategy": "Legt fest, wie die Gruppenhelligkeit aus den eingeschalteten Lichtern berechnet wird. Durchschnitt ist die Standardeinstellung.",
@@ -76,7 +81,8 @@
       "invalid_domain": "{entity_id} ist keine Licht-Entität. Es sind nur Entitäten der Domäne 'light' erlaubt.",
       "self_reference": "{entity_id} kann nicht Mitglied von sich selbst sein.",
       "unknown_entity": "{entity_id} existiert nicht.",
-      "nested_relative_group": "{entity_id} gehört zu einer anderen Relativen Lichtgruppe; Verschachtelung wird nicht unterstützt.",
+      "circular_reference": "Eine der ausgewählten Gruppen enthält diese Gruppe bereits, direkt oder über andere Gruppen.",
+      "shared_light": "Zwei Mitglieder steuern dasselbe Licht, das dadurch widersprüchliche Befehle erhielte. Entferne eines davon oder wähle Aufnehmen.",
       "empty_group": "Die Gruppe muss mindestens ein Licht enthalten.",
       "invalid_entities": "Eine oder mehrere ausgewählte Entitäten sind ungültig.",
       "invalid_brightness_strategy": "Die ausgewählte Helligkeitsstrategie ist ungültig."
@@ -102,6 +108,10 @@
         "restore_individual_brightness": {
           "name": "Individuelle Helligkeit wiederherstellen",
           "description": "Wenn aktiviert, erhalten die Lichter beim erneuten Einschalten der Gruppe über die Gruppen-Entität wieder die Helligkeit, die sie vor dem Ausschalten der Gruppe hatten."
+        },
+        "nested_groups": {
+          "name": "Gruppen in dieser Gruppe",
+          "description": "Nur relevant, wenn ein Mitglied selbst eine Gruppe ist. Kaskade behandelt jede Gruppe als ein Licht, das seinen eigenen Regeln folgt. Aufnehmen steuert alle Lichter dieser Gruppen direkt und nur nach den Regeln dieser Gruppe. Kaskade ist die Voreinstellung."
         },
         "brightness_mode": {
           "name": "Helligkeitsmodus",
@@ -131,7 +141,7 @@
     },
     "add_lights": {
       "name": "Lichter zur Gruppe hinzufügen",
-      "description": "Fügt eines oder mehrere Lichter zur Mitgliederliste der Gruppe hinzu. Lichter, die bereits in der Gruppe sind, werden ignoriert. Lichter, die zu einer anderen Relativen Lichtgruppe gehören, werden abgelehnt, um zirkuläre Referenzen zu verhindern.",
+      "description": "Fügt eines oder mehrere Lichter zur Mitgliederliste der Gruppe hinzu. Lichter, die bereits in der Gruppe sind, werden ignoriert. Gruppen, die diese Gruppe bereits enthalten, werden abgelehnt, um zirkuläre Referenzen zu verhindern.",
       "fields": {
         "entities": {
           "name": "Lichter zum Hinzufügen",
@@ -151,7 +161,7 @@
     },
     "set_lights": {
       "name": "Lichter der Gruppe ersetzen",
-      "description": "Ersetzt die Mitgliederliste der Gruppe durch die angegebenen Lichter. Die Liste darf nicht leer sein und keine Entitäten enthalten, die zu einer anderen Relativen Lichtgruppe gehören.",
+      "description": "Ersetzt die Mitgliederliste der Gruppe durch die angegebenen Lichter. Die Liste darf nicht leer sein und keine Gruppe enthalten, die diese bereits enthält.",
       "fields": {
         "entities": {
           "name": "Lichter",
@@ -161,6 +171,12 @@
     }
   },
   "selector": {
+    "nested_groups": {
+      "options": {
+        "cascade": "Kaskade: jede Gruppe zählt als ein Licht",
+        "absorb": "Aufnehmen: alle ihre Lichter direkt steuern"
+      }
+    },
     "brightness_mode": {
       "options": {
         "relative": "Relativ",
@@ -198,8 +214,11 @@
     "unknown_entity": {
       "message": "{entity_id} existiert nicht."
     },
-    "nested_relative_group": {
-      "message": "{entity_id} gehört zu einer anderen Relativen Lichtgruppe; Verschachtelung wird nicht unterstützt."
+    "circular_reference": {
+      "message": "{entity_id} enthält diese Gruppe bereits, direkt oder über andere Gruppen."
+    },
+    "shared_light": {
+      "message": "Mehr als ein Mitglied steuert {entity_id}, das dadurch widersprüchliche Befehle erhielte. Entferne eines davon oder setze nested_groups auf absorb."
     },
     "invalid_entities": {
       "message": "Ungültige Entitäten: {error}."

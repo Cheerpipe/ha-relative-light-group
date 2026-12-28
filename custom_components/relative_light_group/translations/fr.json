@@ -11,6 +11,7 @@
           "hide_members": "Masquer les membres",
           "remember_on_state": "Mémoriser l'état allumé/éteint",
           "restore_individual_brightness": "Restaurer la luminosité individuelle",
+          "nested_groups": "Groupes dans ce groupe",
           "brightness_mode": "Mode de luminosité",
           "remember_brightness": "Préserver les proportions aux limites",
           "brightness_strategy": "Luminosité représentative",
@@ -22,6 +23,7 @@
           "all": "Si activé, le groupe est considéré comme allumé uniquement lorsque tous les membres sont allumés. Si désactivé, le groupe est allumé lorsqu'un membre quelconque est allumé.",
           "remember_on_state": "Si activé, lorsque le groupe est éteint puis rallumé, seules les lumières précédemment allumées seront rallumées.",
           "restore_individual_brightness": "Si activé, lorsque vous éteignez puis rallumez le groupe depuis l'entité du groupe, chaque lumière qui s'allume retrouve la luminosité qu'elle avait avant l'extinction du groupe. Les lumières sans luminosité enregistrée (par exemple marche/arrêt uniquement) s'allument comme d'habitude. Si vous rallumez le groupe avec une luminosité explicite, celle-ci est appliquée selon le mode de luminosité.",
+          "nested_groups": "N'a d'effet que si un membre est un autre groupe. Cascade traite chaque groupe comme une seule lumière qui suit ses propres règles. Absorber contrôle directement toutes les lumières de ces groupes, avec les seules règles de ce groupe. Cascade est l'option par défaut.",
           "brightness_mode": "Relatif ajuste proportionnellement chaque lumière allumée. Absolu règle toutes les lumières allumées à la même luminosité. Dans les deux modes, les lumières éteintes restent éteintes tant que le groupe est allumé. Relatif est la valeur par défaut.",
           "remember_brightness": "Si activé, les proportions de luminosité entre les lumières sont préservées même lorsque le groupe atteint la luminosité minimale ou maximale. La luminosité individuelle ne peut être modifiée que directement sur chaque lumière, pas depuis le groupe. S'applique uniquement au mode de luminosité relatif.",
           "brightness_strategy": "Définit comment la luminosité du groupe est calculée à partir des lumières allumées. La moyenne est la valeur par défaut.",
@@ -36,7 +38,8 @@
       "invalid_domain": "{entity_id} n'est pas une entité lumineuse. Seules les entités du domaine 'light' sont autorisées.",
       "self_reference": "{entity_id} ne peut pas être membre de lui-même.",
       "unknown_entity": "{entity_id} n'existe pas.",
-      "nested_relative_group": "{entity_id} appartient à un autre Groupe de lumières relatif ; l'imbrication n'est pas prise en charge.",
+      "circular_reference": "L'un des groupes sélectionnés contient déjà ce groupe, directement ou via d'autres groupes.",
+      "shared_light": "Deux membres contrôlent la même lumière, qui recevrait des commandes contradictoires. Retirez l'un d'eux ou choisissez Absorber.",
       "empty_group": "Le groupe doit contenir au moins une lumière.",
       "invalid_entities": "Une ou plusieurs entités sélectionnées sont invalides.",
       "invalid_brightness_strategy": "La stratégie de luminosité sélectionnée est invalide."
@@ -51,6 +54,7 @@
           "hide_members": "Masquer les membres",
           "remember_on_state": "Mémoriser l'état allumé/éteint",
           "restore_individual_brightness": "Restaurer la luminosité individuelle",
+          "nested_groups": "Groupes dans ce groupe",
           "brightness_mode": "Mode de luminosité",
           "remember_brightness": "Préserver les proportions aux limites",
           "brightness_strategy": "Luminosité représentative",
@@ -62,6 +66,7 @@
           "all": "Si activé, le groupe est considéré comme allumé uniquement lorsque tous les membres sont allumés. Si désactivé, le groupe est allumé lorsqu'un membre quelconque est allumé.",
           "remember_on_state": "Si activé, lorsque le groupe est éteint puis rallumé, seules les lumières précédemment allumées seront rallumées.",
           "restore_individual_brightness": "Si activé, lorsque vous éteignez puis rallumez le groupe depuis l'entité du groupe, chaque lumière qui s'allume retrouve la luminosité qu'elle avait avant l'extinction du groupe. Les lumières sans luminosité enregistrée (par exemple marche/arrêt uniquement) s'allument comme d'habitude. Si vous rallumez le groupe avec une luminosité explicite, celle-ci est appliquée selon le mode de luminosité.",
+          "nested_groups": "N'a d'effet que si un membre est un autre groupe. Cascade traite chaque groupe comme une seule lumière qui suit ses propres règles. Absorber contrôle directement toutes les lumières de ces groupes, avec les seules règles de ce groupe. Cascade est l'option par défaut.",
           "brightness_mode": "Relatif ajuste proportionnellement chaque lumière allumée. Absolu règle toutes les lumières allumées à la même luminosité. Dans les deux modes, les lumières éteintes restent éteintes tant que le groupe est allumé. Relatif est la valeur par défaut.",
           "remember_brightness": "Si activé, les proportions de luminosité entre les lumières sont préservées même lorsque le groupe atteint la luminosité minimale ou maximale. La luminosité individuelle ne peut être modifiée que directement sur chaque lumière, pas depuis le groupe. S'applique uniquement au mode de luminosité relatif.",
           "brightness_strategy": "Définit comment la luminosité du groupe est calculée à partir des lumières allumées. La moyenne est la valeur par défaut.",
@@ -76,7 +81,8 @@
       "invalid_domain": "{entity_id} n'est pas une entité lumineuse. Seules les entités du domaine 'light' sont autorisées.",
       "self_reference": "{entity_id} ne peut pas être membre de lui-même.",
       "unknown_entity": "{entity_id} n'existe pas.",
-      "nested_relative_group": "{entity_id} appartient à un autre Groupe de lumières relatif ; l'imbrication n'est pas prise en charge.",
+      "circular_reference": "L'un des groupes sélectionnés contient déjà ce groupe, directement ou via d'autres groupes.",
+      "shared_light": "Deux membres contrôlent la même lumière, qui recevrait des commandes contradictoires. Retirez l'un d'eux ou choisissez Absorber.",
       "empty_group": "Le groupe doit contenir au moins une lumière.",
       "invalid_entities": "Une ou plusieurs entités sélectionnées sont invalides.",
       "invalid_brightness_strategy": "La stratégie de luminosité sélectionnée est invalide."
@@ -102,6 +108,10 @@
         "restore_individual_brightness": {
           "name": "Restaurer la luminosité individuelle",
           "description": "Si activé, lorsque vous éteignez puis rallumez le groupe depuis l'entité du groupe, chaque lumière retrouve la luminosité qu'elle avait avant l'extinction du groupe."
+        },
+        "nested_groups": {
+          "name": "Groupes dans ce groupe",
+          "description": "N'a d'effet que si un membre est un autre groupe. Cascade traite chaque groupe comme une seule lumière qui suit ses propres règles. Absorber contrôle directement toutes les lumières de ces groupes, avec les seules règles de ce groupe. Cascade est l'option par défaut."
         },
         "brightness_mode": {
           "name": "Mode de luminosité",
@@ -131,7 +141,7 @@
     },
     "add_lights": {
       "name": "Ajouter des lumières au groupe",
-      "description": "Ajoute une ou plusieurs lumières à la liste des membres du groupe. Les lumières déjà présentes sont ignorées. Les lumières appartenant à un autre Groupe de lumières relatif sont rejetées pour éviter les références circulaires.",
+      "description": "Ajoute une ou plusieurs lumières à la liste des membres du groupe. Les lumières déjà présentes sont ignorées. Les groupes qui contiennent déjà ce groupe sont rejetés pour éviter les références circulaires.",
       "fields": {
         "entities": {
           "name": "Lumières à ajouter",
@@ -151,7 +161,7 @@
     },
     "set_lights": {
       "name": "Remplacer les lumières du groupe",
-      "description": "Remplace la liste des membres du groupe par les lumières fournies. La liste ne peut pas être vide ni contenir d'entités appartenant à un autre Groupe de lumières relatif.",
+      "description": "Remplace la liste des membres du groupe par les lumières fournies. La liste ne peut pas être vide ni contenir un groupe qui contient déjà celui-ci.",
       "fields": {
         "entities": {
           "name": "Lumières",
@@ -161,6 +171,12 @@
     }
   },
   "selector": {
+    "nested_groups": {
+      "options": {
+        "cascade": "Cascade : chaque groupe compte comme une lumière",
+        "absorb": "Absorber : contrôler directement toutes leurs lumières"
+      }
+    },
     "brightness_mode": {
       "options": {
         "relative": "Relatif",
@@ -198,8 +214,11 @@
     "unknown_entity": {
       "message": "{entity_id} n'existe pas."
     },
-    "nested_relative_group": {
-      "message": "{entity_id} appartient à un autre Groupe de lumières relatif ; l'imbrication n'est pas prise en charge."
+    "circular_reference": {
+      "message": "{entity_id} contient déjà ce groupe, directement ou via d'autres groupes."
+    },
+    "shared_light": {
+      "message": "Plusieurs membres contrôlent {entity_id}, qui recevrait des commandes contradictoires. Retirez l'un d'eux ou réglez nested_groups sur absorb."
     },
     "invalid_entities": {
       "message": "Entités invalides : {error}."

@@ -37,11 +37,16 @@ from .const import (
     CONF_DEBOUNCE_TIME,
     CONF_HIDE_MEMBERS,
     CONF_MEMBER_DIAGNOSTICS,
+    CONF_NESTED_GROUPS,
     CONF_REMEMBER_BRIGHTNESS,
     CONF_REMEMBER_ON_STATE,
     CONF_RESTORE_INDIVIDUAL_BRIGHTNESS,
+    DEFAULT_NESTED_GROUPS,
     DOMAIN,
+    NESTED_GROUPS_ABSORB,
+    NESTED_GROUPS_MODES,
 )
+from .nesting import find_shared_light, leads_to
 from .visibility import (
     restore_member_visibility_if_hidden_by_integration,
     set_member_visibility,
@@ -63,6 +68,7 @@ OPTION_KEYS: tuple[str, ...] = (
     CONF_HIDE_MEMBERS,
     CONF_REMEMBER_ON_STATE,
     CONF_RESTORE_INDIVIDUAL_BRIGHTNESS,
+    CONF_NESTED_GROUPS,
     CONF_BRIGHTNESS_MODE,
     CONF_REMEMBER_BRIGHTNESS,
     CONF_BRIGHTNESS_STRATEGY,
@@ -77,6 +83,7 @@ SET_OPTIONS_SCHEMA = cv.make_entity_service_schema(
         vol.Optional(CONF_HIDE_MEMBERS): cv.boolean,
         vol.Optional(CONF_REMEMBER_ON_STATE): cv.boolean,
         vol.Optional(CONF_RESTORE_INDIVIDUAL_BRIGHTNESS): cv.boolean,
+        vol.Optional(CONF_NESTED_GROUPS): vol.In(NESTED_GROUPS_MODES),
         vol.Optional(CONF_BRIGHTNESS_MODE): vol.In(BRIGHTNESS_MODES),
         vol.Optional(CONF_REMEMBER_BRIGHTNESS): cv.boolean,
         vol.Optional(CONF_BRIGHTNESS_STRATEGY): vol.In(BRIGHTNESS_STRATEGIES),
@@ -134,7 +141,7 @@ def validate_member_entities(
     - element is a string formatted as `light.<object>`,
     - entity exists either in the entity registry or in `hass.states`,
     - entity is not the target group itself (`own_entity_ids`),
-    - entity does not belong to another relative_light_group (anti-circularity),
+    - entity does not lead back to the target group through other groups,
     - duplicates are removed (first occurrence kept).
 
     Raises `ServiceValidationError` with a translation key on the first failure.
@@ -179,16 +186,46 @@ def validate_member_entities(
                 translation_placeholders={"entity_id": eid},
             )
 
-        if _entity_relative_light_group_entry(hass, eid) is not None:
+        if leads_to(hass, eid, own):
             raise ServiceValidationError(
                 translation_domain=DOMAIN,
-                translation_key="nested_relative_group",
+                translation_key="circular_reference",
                 translation_placeholders={"entity_id": eid},
             )
 
         deduped.append(eid)
 
     return deduped
+
+
+@callback
+def validate_shared_lights(
+    hass: HomeAssistant,
+    entity_ids: list[str],
+    nested_groups: str,
+    entry: ConfigEntry | None = None,
+) -> None:
+    """Reject members that would send different commands to the same light.
+
+    In absorb mode every light is controlled once, however many groups hold it.
+    A group that already has such members can still be edited, as long as the
+    change does not add any.
+    """
+    if nested_groups == NESTED_GROUPS_ABSORB:
+        return
+    if (
+        entry is not None
+        and entry.options.get(CONF_NESTED_GROUPS, DEFAULT_NESTED_GROUPS)
+        == nested_groups
+        and set(entity_ids) <= set(entry.options.get(CONF_ENTITIES, []))
+    ):
+        return
+    if (shared := find_shared_light(hass, entity_ids)) is not None:
+        raise ServiceValidationError(
+            translation_domain=DOMAIN,
+            translation_key="shared_light",
+            translation_placeholders={"entity_id": shared},
+        )
 
 
 async def _async_resolve_target_entries(
@@ -253,6 +290,13 @@ async def _async_apply_member_change(
     if new_members == old_members:
         return
 
+    validate_shared_lights(
+        hass,
+        new_members,
+        entry.options.get(CONF_NESTED_GROUPS, DEFAULT_NESTED_GROUPS),
+        entry,
+    )
+
     new_options = {**entry.options, CONF_ENTITIES: new_members}
     hass.config_entries.async_update_entry(entry, options=new_options)
 
@@ -275,6 +319,14 @@ async def _async_apply_options_change(
     new_options = {**entry.options, **changes}
     if new_options == dict(entry.options):
         return
+
+    if CONF_NESTED_GROUPS in changes:
+        validate_shared_lights(
+            hass,
+            list(new_options.get(CONF_ENTITIES, [])),
+            changes[CONF_NESTED_GROUPS],
+            entry,
+        )
 
     old_hide = bool(entry.options.get(CONF_HIDE_MEMBERS, False))
     new_hide = bool(new_options.get(CONF_HIDE_MEMBERS, False))

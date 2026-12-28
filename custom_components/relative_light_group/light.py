@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 from collections import Counter, deque
 from dataclasses import dataclass
+from collections.abc import Callable, Mapping
 from datetime import datetime
 import itertools
 import logging
@@ -59,7 +60,10 @@ from homeassistant.core import (
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
-from homeassistant.helpers.event import async_call_later
+from homeassistant.helpers.event import (
+    async_call_later,
+    async_track_state_change_event,
+)
 
 from .brightness import (
     BRIGHTNESS_MAX,
@@ -78,6 +82,7 @@ from .const import (
     CONF_DEBOUNCE_ENABLED,
     CONF_DEBOUNCE_TIME,
     CONF_MEMBER_DIAGNOSTICS,
+    CONF_NESTED_GROUPS,
     CONF_REMEMBER_BRIGHTNESS,
     CONF_REMEMBER_ON_STATE,
     CONF_RESTORE_INDIVIDUAL_BRIGHTNESS,
@@ -86,8 +91,11 @@ from .const import (
     DEFAULT_DEBOUNCE_ENABLED,
     DEFAULT_DEBOUNCE_TIME,
     DEFAULT_MEMBER_DIAGNOSTICS,
+    DEFAULT_NESTED_GROUPS,
+    NESTED_GROUPS_ABSORB,
 )
 from .entity import GroupEntity
+from .nesting import expand_groups, group_members, loaded_group, loaded_groups
 from .util import (
     coerce_in,
     find_state_attributes,
@@ -199,6 +207,7 @@ async def async_setup_entry(
     member_diagnostics = config_entry.options.get(
         CONF_MEMBER_DIAGNOSTICS, DEFAULT_MEMBER_DIAGNOSTICS
     )
+    nested_groups = config_entry.options.get(CONF_NESTED_GROUPS, DEFAULT_NESTED_GROUPS)
 
     async_add_entities(
         [
@@ -215,6 +224,7 @@ async def async_setup_entry(
                 brightness_mode,
                 brightness_strategy,
                 member_diagnostics,
+                nested_groups,
             )
         ]
     )
@@ -238,6 +248,7 @@ def async_create_preview_light(
         validated_config.get(CONF_BRIGHTNESS_MODE, DEFAULT_BRIGHTNESS_MODE),
         validated_config.get(CONF_BRIGHTNESS_STRATEGY, DEFAULT_BRIGHTNESS_STRATEGY),
         validated_config.get(CONF_MEMBER_DIAGNOSTICS, DEFAULT_MEMBER_DIAGNOSTICS),
+        validated_config.get(CONF_NESTED_GROUPS, DEFAULT_NESTED_GROUPS),
     )
 
 
@@ -252,6 +263,11 @@ class RelativeLightGroup(GroupEntity, LightEntity):
     even after hitting brightness limits (0% or 100%). Relative mode only.
     When restore_individual_brightness is enabled, turning the group off stores
     each on member's brightness; turning the group back on reapplies it.
+
+    A member can be another group. In cascade mode it is one more light that
+    follows its own rules. In absorb mode this group controls the final lights
+    of every level itself, and tells the relative groups in between about its
+    commands so that they still work on their own afterwards.
     """
 
     _attr_available = False
@@ -274,9 +290,17 @@ class RelativeLightGroup(GroupEntity, LightEntity):
         brightness_mode: str,
         brightness_strategy: str,
         member_diagnostics: bool,
+        nested_groups: str,
     ) -> None:
         """Initialize a relative light group."""
+        # What the user picked, and the entities the group really controls. They
+        # only differ in absorb mode.
+        self._configured_entity_ids = entity_ids
         self._entity_ids = entity_ids
+        self._absorb = nested_groups == NESTED_GROUPS_ABSORB
+        self._nested_groups = nested_groups
+        self._nested_group_ids: list[str] = []
+        self._nested_tracking_unsub: CALLBACK_TYPE | None = None
         self._attr_name = name
         self._attr_extra_state_attributes = {ATTR_ENTITY_ID: entity_ids}
         self._attr_unique_id = unique_id
@@ -308,6 +332,7 @@ class RelativeLightGroup(GroupEntity, LightEntity):
         self._debounce_enabled = debounce_enabled
         self._debounce_time = debounce_time
         self._last_command_time = 0.0
+        self._last_command_timestamp = 0.0
         self._last_command_debounce_eligible = False
         self._debounce_sync_unsub: CALLBACK_TYPE | None = None
         self._brightness_strategy = brightness_strategy
@@ -318,12 +343,164 @@ class RelativeLightGroup(GroupEntity, LightEntity):
 
     async def async_added_to_hass(self) -> None:
         """Register listeners and cancel debounce sync on remove."""
+        self._async_resolve_members()
         await super().async_added_to_hass()
+        self._async_track_nested_groups()
+        self.async_on_remove(self._async_untrack_nested_groups)
+
+        groups = loaded_groups(self.hass)
+        groups.append(self)
+        self.async_on_remove(lambda: groups.remove(self))
 
         def _cancel_debounce_sync() -> None:
             self._async_cancel_debounce_sync()
 
         self.async_on_remove(_cancel_debounce_sync)
+
+    @callback
+    def async_start_preview(
+        self,
+        preview_callback: Callable[[str, Mapping[str, Any]], None],
+    ) -> CALLBACK_TYPE:
+        """Render a preview of the lights the group would control."""
+        self._async_resolve_members()
+        return super().async_start_preview(preview_callback)
+
+    @callback
+    def _update_at_start(self, hass: HomeAssistant) -> None:
+        """Look for the members again: groups set up in YAML may load late."""
+        self._async_refresh_members()
+        super()._update_at_start(hass)
+
+    @callback
+    def _async_resolve_members(self) -> None:
+        """In absorb mode, replace the groups by the lights they contain."""
+        if self._absorb:
+            self._entity_ids, self._nested_group_ids = expand_groups(
+                self.hass, self._configured_entity_ids
+            )
+
+    @callback
+    def _async_refresh_members(self) -> bool:
+        """Follow changes inside the absorbed groups; return True if any."""
+        before = (self._entity_ids, self._nested_group_ids)
+        self._async_resolve_members()
+        if (self._entity_ids, self._nested_group_ids) == before:
+            return False
+
+        # A removed light must not invalidate what is remembered of the others.
+        current = set(self._entity_ids)
+        if self._remembered_lights is not None:
+            self._remembered_lights = [
+                entity_id
+                for entity_id in self._remembered_lights
+                if entity_id in current
+            ]
+        for levels in (
+            self._remembered_brightness,
+            self._base_brightness,
+            self._last_known_brightness,
+            self._last_commanded_brightness,
+        ):
+            for entity_id in levels.keys() - current:
+                del levels[entity_id]
+
+        self._async_track_members()
+        self._async_track_nested_groups()
+        return True
+
+    @callback
+    def _async_untrack_nested_groups(self) -> None:
+        """Stop following the absorbed groups."""
+        if self._nested_tracking_unsub is not None:
+            self._nested_tracking_unsub()
+            self._nested_tracking_unsub = None
+
+    @callback
+    def _async_track_nested_groups(self) -> None:
+        """Follow the absorbed groups: reloading one may change its members."""
+        self._async_untrack_nested_groups()
+        if not self._nested_group_ids:
+            return
+
+        @callback
+        def _nested_group_changed(_event: Event[EventStateChangedData]) -> None:
+            if self._async_refresh_members():
+                self._async_sync_group_state(ignore_debounce=True)
+
+        self._nested_tracking_unsub = async_track_state_change_event(
+            self.hass, self._nested_group_ids, _nested_group_changed
+        )
+
+    @callback
+    def _absorbed_relative_groups(self) -> list[RelativeLightGroup]:
+        """Return the relative groups whose lights this group controls itself."""
+        return [
+            group
+            for entity_id in self._nested_group_ids
+            if (group := loaded_group(self.hass, entity_id)) is not None
+        ]
+
+    @callback
+    def _remember_members(self) -> None:
+        """Remember which members are on, and their brightness, before turning off.
+
+        A group that is already off keeps what it remembered: turning it off
+        again, alone or from a group above, must not erase it.
+        """
+        on_states = self._get_member_snapshot().on_states
+        if not on_states:
+            return
+
+        if self._remember_on_state:
+            self._remembered_lights = [state.entity_id for state in on_states]
+            self._remembered_lights_consistent = True
+            _LOGGER.debug("Remembered on lights: %s", self._remembered_lights)
+
+        if self._restore_individual_brightness:
+            self._remembered_brightness = {
+                state.entity_id: int(brightness)
+                for state in on_states
+                if (brightness := state.attributes.get(ATTR_BRIGHTNESS)) is not None
+            }
+            self._remembered_brightness_consistent = True
+            _LOGGER.debug("Remembered brightness: %s", self._remembered_brightness)
+
+    @callback
+    def _register_commanded_brightness(self, brightness_map: dict[str, int]) -> None:
+        """Note the levels about to be sent, here and in the absorbed groups.
+
+        The absorbed groups would otherwise take them for manual changes and
+        lose the ratios they keep.
+        """
+        self._last_commanded_brightness.update(brightness_map)
+        for group in self._absorbed_relative_groups():
+            if self._context and self._context.id not in group._last_command_contexts:
+                group._last_command_contexts.append(self._context.id)
+            for entity_id in group._entity_ids:
+                level = self._expected_brightness(entity_id, brightness_map)
+                if level is not None:
+                    group._last_commanded_brightness[entity_id] = level
+
+    @callback
+    def _expected_brightness(
+        self, entity_id: str, brightness_map: dict[str, int]
+    ) -> int | None:
+        """Return the brightness a light or group will report after a command."""
+        if entity_id in brightness_map:
+            return brightness_map[entity_id]
+        if entity_id not in self._nested_group_ids:
+            return None
+        group = loaded_group(self.hass, entity_id)
+        levels = [
+            level
+            for member in group_members(self.hass, entity_id) or []
+            if (level := self._expected_brightness(member, brightness_map)) is not None
+        ]
+        return representative_value(
+            levels,
+            group._brightness_strategy if group else DEFAULT_BRIGHTNESS_STRATEGY,
+        )
 
     @callback
     def async_entity_id_changed(self, old_entity_id: str) -> None:
@@ -610,6 +787,7 @@ class RelativeLightGroup(GroupEntity, LightEntity):
         self._async_cancel_debounce_sync()
         self._last_command_debounce_eligible = readiness.debounce_mode
         self._last_command_time = time.monotonic()
+        self._last_command_timestamp = time.time()
         _LOGGER.debug(
             "Command readiness resolved: optimistic=%s debounce=%s brightness=%s",
             readiness.optimistic_mode,
@@ -696,7 +874,11 @@ class RelativeLightGroup(GroupEntity, LightEntity):
         self,
         event: Event[EventStateChangedData],
     ) -> bool:
-        """Ignore only group-originated member updates during debounce."""
+        """Ignore group-originated and outdated member updates during debounce.
+
+        Home Assistant delivers state events a moment later, so one from before
+        the command can arrive after it and would undo the optimistic state.
+        """
         if not self._last_command_debounce_eligible:
             return False
 
@@ -706,7 +888,8 @@ class RelativeLightGroup(GroupEntity, LightEntity):
         if time.monotonic() - self._last_command_time >= self._debounce_time / 1000:
             return False
 
-        if not self._event_context_belongs_to_group_command(event):
+        outdated = event.time_fired_timestamp < self._last_command_timestamp
+        if not outdated and not self._event_context_belongs_to_group_command(event):
             return False
 
         self._async_schedule_post_command_sync()
@@ -727,7 +910,7 @@ class RelativeLightGroup(GroupEntity, LightEntity):
         self, snapshot: MemberStateSnapshot
     ) -> dict[str, Any]:
         """Build group attributes, adding member diagnostics only when requested."""
-        attributes: dict[str, Any] = {ATTR_ENTITY_ID: self._entity_ids}
+        attributes: dict[str, Any] = {ATTR_ENTITY_ID: self._configured_entity_ids}
         if not self._member_diagnostics:
             return attributes
 
@@ -759,6 +942,7 @@ class RelativeLightGroup(GroupEntity, LightEntity):
                 "remembered_brightness_consistent": (
                     self._remembered_brightness_consistent
                 ),
+                CONF_NESTED_GROUPS: self._nested_groups,
                 CONF_BRIGHTNESS_MODE: self._brightness_mode,
                 CONF_BRIGHTNESS_STRATEGY: self._brightness_strategy,
                 "debounce_active": self._is_debounce_active(),
@@ -845,11 +1029,12 @@ class RelativeLightGroup(GroupEntity, LightEntity):
             [state.entity_id for state in on_lights],
             self._base_brightness,
             target_brightness,
+            self._brightness_strategy,
         )
 
         if not brightness_map:
             return
-        self._last_commanded_brightness.update(brightness_map)
+        self._register_commanded_brightness(brightness_map)
 
         visual_data = {
             key: value for key, value in data.items() if key in VISUAL_ATTRIBUTES
@@ -893,7 +1078,10 @@ class RelativeLightGroup(GroupEntity, LightEntity):
                 if entity_id in self._base_brightness
             )
             scaled = base_relative_brightness_map(
-                target_entity_ids, references, target_brightness
+                target_entity_ids,
+                references,
+                target_brightness,
+                self._brightness_strategy,
             )
         else:
             current = representative_value(
@@ -941,6 +1129,10 @@ class RelativeLightGroup(GroupEntity, LightEntity):
             no_stored_brightness: list[str] = []
             for eid in target_entity_ids:
                 stored = self._remembered_brightness.get(eid)
+                group = loaded_group(self.hass, eid)
+                if group is not None and group._restore_individual_brightness:
+                    # It brings its own lights back; a level would override them.
+                    stored = None
                 if stored is not None:
                     bri = coerce_in(int(stored), BRIGHTNESS_MIN, BRIGHTNESS_MAX)
                     by_brightness.setdefault(bri, []).append(eid)
@@ -972,7 +1164,7 @@ class RelativeLightGroup(GroupEntity, LightEntity):
             brightness_map = self._turn_on_brightness_map(
                 target_entity_ids, data[ATTR_BRIGHTNESS]
             )
-            self._last_commanded_brightness.update(brightness_map)
+            self._register_commanded_brightness(brightness_map)
             call_data_batches = []
             for brightness, eids in group_entity_ids_by_brightness(
                 brightness_map
@@ -1121,7 +1313,7 @@ class RelativeLightGroup(GroupEntity, LightEntity):
             group_brightness_current,
             group_brightness_new,
         )
-        self._last_commanded_brightness.update(brightness_map)
+        self._register_commanded_brightness(brightness_map)
 
         visual_data = {
             key: value for key, value in data.items() if key in VISUAL_ATTRIBUTES
@@ -1156,31 +1348,15 @@ class RelativeLightGroup(GroupEntity, LightEntity):
         """Forward the turn_off command to all lights in the light group."""
         readiness = self._assess_command_readiness(SERVICE_TURN_OFF, {})
         self._prepare_command_execution(readiness)
+        # Before any light or group changes.
+        for group in (self, *self._absorbed_relative_groups()):
+            group._remember_members()
+
         if readiness.optimistic_mode:
             self._attr_is_on = False
             self._async_write_optimistic_state()
 
         snapshot = self._get_member_snapshot()
-        state_snapshot_consistent = bool(snapshot.valid_states)
-
-        # Remember which lights are on before turning off
-        if self._remember_on_state:
-            self._remembered_lights = [state.entity_id for state in snapshot.on_states]
-            self._remembered_lights_consistent = state_snapshot_consistent
-            _LOGGER.debug("Remembered on lights: %s", self._remembered_lights)
-
-        # Snapshot brightness from current HA state before members change (avoids races).
-        if self._restore_individual_brightness:
-            self._remembered_brightness = {}
-            for state in snapshot.on_states:
-                bri = state.attributes.get(ATTR_BRIGHTNESS)
-                if bri is not None:
-                    self._remembered_brightness[state.entity_id] = int(bri)
-            self._remembered_brightness_consistent = state_snapshot_consistent
-            _LOGGER.debug("Remembered brightness: %s", self._remembered_brightness)
-        else:
-            self._remembered_brightness.clear()
-            self._remembered_brightness_consistent = False
 
         data = {ATTR_ENTITY_ID: snapshot.enabled_entity_ids}
 
@@ -1197,6 +1373,21 @@ class RelativeLightGroup(GroupEntity, LightEntity):
                 self._async_schedule_post_command_sync()
             else:
                 self._async_sync_group_state(ignore_debounce=True)
+
+    @callback
+    def _rebase_to_current_brightness(self, on_states: list[State]) -> None:
+        """Move the base of every on member to its current level.
+
+        Used when one member is changed from outside: its new level only compares
+        with what the others show now, not with an older base. Members at a limit
+        keep their base, which is the only record of their ratios.
+        """
+        for state in on_states:
+            level = self._last_commanded_brightness.get(
+                state.entity_id, state.attributes.get(ATTR_BRIGHTNESS)
+            )
+            if level is not None and BRIGHTNESS_MIN < level < BRIGHTNESS_MAX:
+                self._base_brightness[state.entity_id] = int(level)
 
     @callback
     def async_update_group_state(self, *, ignore_debounce: bool = False) -> bool:
@@ -1245,6 +1436,11 @@ class RelativeLightGroup(GroupEntity, LightEntity):
                     # the group's own command, so the base must stay.
                     continue
                 self._last_commanded_brightness.pop(state.entity_id, None)
+                if self._base_brightness.get(state.entity_id) not in (
+                    None,
+                    int(brightness),
+                ):
+                    self._rebase_to_current_brightness(on_states)
                 self._base_brightness[state.entity_id] = int(brightness)
                 _LOGGER.debug(
                     "Updated external base brightness for %s: %s",
