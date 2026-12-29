@@ -30,18 +30,29 @@ Unlike standard light groups, this integration maintains the relative brightness
 
 ## Installation
 
-### HACS (Recommended)
+Requires Home Assistant 2026.5 or newer.
 
-Relative Light Group is available in HACS, with no need to add a custom repository.
+### Marketplace (Recommended)
 
-1. Open [HACS](https://hacs.xyz) in your Home Assistant instance
+The [Marketplace](https://www.home-assistant.io/integrations/marketplace) is included in Home Assistant 2026.12 and newer.
+
+1. Go to **Settings → Marketplace**
+2. Search for "Relative Light Group"
+3. Open it and install it
+4. Restart Home Assistant
+
+### HACS (Home Assistant 2026.5 to 2026.11)
+
+Before 2026.12, use [HACS](https://hacs.xyz) instead. There is no need to add a custom repository.
+
+1. Open HACS in your Home Assistant instance
 2. Search for "Relative Light Group"
 3. Open it and click **Download**
 4. Restart Home Assistant
 
 ### Manual (Alternative)
 
-Use this method if you don't have HACS. You will have to repeat these steps to update.
+Use this method if you can't use the Marketplace or HACS. You will have to repeat these steps to update.
 
 1. Download the source code of the [latest release](https://github.com/Cheerpipe/ha-relative-light-group/releases/latest) and extract it
 2. Copy the `custom_components/relative_light_group` folder to the `custom_components` folder inside your Home Assistant configuration directory (create it if it doesn't exist)
