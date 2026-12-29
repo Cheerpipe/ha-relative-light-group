@@ -1,6 +1,6 @@
 # Relative Light Group
 
-[![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://hacs.xyz/docs/faq/custom_repositories)
+[![HACS Default](https://img.shields.io/badge/HACS-Default-41BDF5.svg)](https://hacs.xyz)
 [![Validate](https://github.com/Cheerpipe/ha-relative-light-group/actions/workflows/validate.yml/badge.svg)](https://github.com/Cheerpipe/ha-relative-light-group/actions/workflows/validate.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
@@ -32,17 +32,20 @@ Unlike standard light groups, this integration maintains the relative brightness
 
 ### HACS (Recommended)
 
-1. Open HACS in your Home Assistant instance
-2. Go to **Integrations**
-3. Click the three dots menu (⋮) → **Custom repositories**
-4. Add this repository URL and select **Integration** as the category
-5. Search for "Relative Light Group" and install it
-6. Restart Home Assistant
+Relative Light Group is available in HACS, with no need to add a custom repository.
 
-### Manual
+1. Open [HACS](https://hacs.xyz) in your Home Assistant instance
+2. Search for "Relative Light Group"
+3. Open it and click **Download**
+4. Restart Home Assistant
 
-1. Copy the `custom_components/relative_light_group` folder to your Home Assistant `config/custom_components/` directory
-2. Restart Home Assistant
+### Manual (Alternative)
+
+Use this method if you don't have HACS. You will have to repeat these steps to update.
+
+1. Download the source code of the [latest release](https://github.com/Cheerpipe/ha-relative-light-group/releases/latest) and extract it
+2. Copy the `custom_components/relative_light_group` folder to the `custom_components` folder inside your Home Assistant configuration directory (create it if it doesn't exist)
+3. Restart Home Assistant
 
 ## Configuration
 
