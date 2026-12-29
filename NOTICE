@@ -1,0 +1,21 @@
+Relative Light Group
+Copyright (c) 2026 Felipe Urzúa
+
+This project is licensed under the MIT License (see LICENSE), except for the
+portions described below.
+
+It includes code derived from the `group` integration of Home Assistant Core:
+https://github.com/home-assistant/core/tree/dev/homeassistant/components/group
+
+Home Assistant Core is licensed under the Apache License, Version 2.0. A copy
+of that license is included in LICENSE-APACHE.
+
+The following files, in custom_components/relative_light_group/, contain code
+derived from it and have been modified:
+
+- __init__.py     Removal of a config entry
+- config_flow.py  Config and options flow handler, and preview command
+- entity.py       Base group entity
+- light.py        Platform setup, base light group and state aggregation
+- util.py         State attribute helpers
+- visibility.py   Hiding of member entities

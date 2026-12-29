@@ -254,4 +254,4 @@ Repository: [https://github.com/Cheerpipe/ha-relative-light-group](https://githu
 
 ## License
 
-MIT
+[MIT](LICENSE), except for the code derived from the Home Assistant Core `group` integration, which is licensed under the [Apache License 2.0](LICENSE-APACHE). See [NOTICE](NOTICE) for the list of files.

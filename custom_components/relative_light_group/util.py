@@ -1,3 +1,7 @@
+# Contains code derived from the Home Assistant Core `group` integration, licensed
+# under the Apache License 2.0. This file has been modified. See NOTICE and
+# LICENSE-APACHE in https://github.com/Cheerpipe/ha-relative-light-group
+
 """Utility functions to combine state attributes from multiple entities."""
 
 from __future__ import annotations
