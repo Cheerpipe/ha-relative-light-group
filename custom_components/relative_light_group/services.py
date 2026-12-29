@@ -443,22 +443,19 @@ async def _async_handle_set_lights(call: ServiceCall) -> None:
 
 @callback
 def async_register_services(hass: HomeAssistant) -> None:
-    """Register Relative Light Group services (idempotent)."""
+    """Register Relative Light Group services (idempotent).
+
+    They change the configuration of a group, so users must be administrators.
+    """
     if hass.services.has_service(DOMAIN, SERVICE_SET_OPTIONS):
         return
 
-    hass.services.async_register(
-        DOMAIN, SERVICE_SET_OPTIONS, _async_handle_set_options, schema=SET_OPTIONS_SCHEMA
-    )
-    hass.services.async_register(
-        DOMAIN, SERVICE_ADD_LIGHTS, _async_handle_add_lights, schema=MEMBER_LIST_SCHEMA
-    )
-    hass.services.async_register(
-        DOMAIN,
-        SERVICE_REMOVE_LIGHTS,
-        _async_handle_remove_lights,
-        schema=MEMBER_LIST_SCHEMA,
-    )
-    hass.services.async_register(
-        DOMAIN, SERVICE_SET_LIGHTS, _async_handle_set_lights, schema=MEMBER_LIST_SCHEMA
-    )
+    for name, handler, schema in (
+        (SERVICE_SET_OPTIONS, _async_handle_set_options, SET_OPTIONS_SCHEMA),
+        (SERVICE_ADD_LIGHTS, _async_handle_add_lights, MEMBER_LIST_SCHEMA),
+        (SERVICE_REMOVE_LIGHTS, _async_handle_remove_lights, MEMBER_LIST_SCHEMA),
+        (SERVICE_SET_LIGHTS, _async_handle_set_lights, MEMBER_LIST_SCHEMA),
+    ):
+        service.async_register_admin_service(
+            hass, DOMAIN, name, handler, schema=schema
+        )

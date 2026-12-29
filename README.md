@@ -121,6 +121,7 @@ The integration registers four services under the `relative_light_group` domain.
 
 Common rules:
 
+- These services change the configuration of a group, so only administrators can use them. A dashboard button or a script run by a non-admin user is refused. Automations that run on their own triggers keep working, so to offer one of these changes to other users, have the button trigger an automation that calls the service.
 - The target entity must belong to a loaded **Relative Light Group**. Any other targets are skipped (and the call fails if none of the targeted entities is a valid group).
 - A group can contain other groups, Relative Light Groups included. A group that already contains the target, directly or through other groups, is rejected to prevent circular references. The same rule is enforced when editing a group from the UI.
 - A group cannot be left empty.
